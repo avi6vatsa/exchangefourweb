@@ -39,16 +39,19 @@ const inputClass =
 const labelClass = "mb-1 block text-xs font-medium uppercase tracking-widest text-text-muted";
 
 function Err({ msg }: { msg?: string }) {
-  return msg ? <p className="mt-1 text-xs text-[#ff7171]">{msg}</p> : null;
+  return msg ? <p className="mt-1 text-xs text-[#ac243c]">{msg}</p> : null;
 }
 
 export default function SeoAuditForm() {
+  const [expanded, setExpanded] = useState(false);
   const router = useRouter();
   const [startedAt] = useState(() => Date.now());
   const [message, setMessage] = useState<ReactNode>(null);
   const {
     register,
     handleSubmit,
+    trigger,
+    setFocus,
     control,
     setError,
     formState: { errors, isSubmitting },
@@ -89,19 +92,33 @@ export default function SeoAuditForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full max-w-md">
+    <form className={expanded ? "intake open" : "intake"} noValidate
+      onSubmit={async (event) => {
+        if (expanded) return handleSubmit(onSubmit)(event);
+        event.preventDefault();
+        if (await trigger("website", { shouldFocus: true })) {
+          setExpanded(true);
+          requestAnimationFrame(() => setFocus("business_name"));
+        }
+      }}>
       <div className="space-y-6">
         <div aria-hidden="true" className="absolute left-[-9999px] w-px overflow-hidden">
           <input {...register("company_site")} type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div>
-          <label htmlFor="website" className={labelClass}>Your website</label>
-          <input id="website" {...register("website")} type="text" inputMode="url" placeholder="yourbusiness.com"
-            maxLength={300} className={inputClass} />
-          <Err msg={errors.website?.message} />
+        <div className="entry">
+          <label htmlFor="website" className="sr-only">Your website</label>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
+          </svg>
+          <input id="website" {...register("website")} type="text" inputMode="url" autoComplete="url"
+            placeholder="Enter your website" maxLength={300} autoCapitalize="none" />
+          {!expanded && <button className="action" type="submit">Start my free audit <span aria-hidden="true">→</span></button>}
         </div>
-
+        <Err msg={errors.website?.message} />
+        {!expanded && <p className="fine">US businesses only · No credit card required</p>}
+        {expanded && <>
+        <h2>Tell us about your business</h2>
         <div>
           <label htmlFor="business_name" className={labelClass}>Business name</label>
           <input id="business_name" {...register("business_name")} type="text" maxLength={120} className={inputClass} />
@@ -116,9 +133,9 @@ export default function SeoAuditForm() {
         </div>
 
         <div>
-          <label htmlFor="customer" className={labelClass}>Who your customer is</label>
+          <label htmlFor="customer" className={labelClass}>Who do you serve?</label>
           <input id="customer" {...register("customer")} type="text"
-            placeholder="One line. Like: homeowners with a termite problem" maxLength={300} className={inputClass} />
+            placeholder="e.g. Homeowners with a termite problem" maxLength={300} className={inputClass} />
           <Err msg={errors.customer?.message} />
         </div>
 
@@ -127,7 +144,7 @@ export default function SeoAuditForm() {
           <div className="mt-2 space-y-2 text-sm">
             {[
               ["local", "In my local area"],
-              ["online", "Anywhere: nationwide or online"],
+              ["online", "Nationwide or online"],
               ["both", "Both"],
             ].map(([value, label]) => (
               <label key={value} className="flex items-center gap-3">
@@ -197,17 +214,18 @@ export default function SeoAuditForm() {
           </>
         )}
 
-        {message && <p role="alert" className="text-sm text-[#ff7171]">{message}</p>}
+        {message && <p role="alert" className="text-sm text-[#ac243c]">{message}</p>}
 
         <button type="submit" disabled={isSubmitting}
-          className="mt-2 inline-block bg-bg-dark px-10 py-4 text-sm font-medium tracking-wide text-text-on-dark transition-colors duration-300 hover:bg-button-hover disabled:opacity-60">
-          {isSubmitting ? "Sending…" : "Send me my report"}
+          className="action">
+          {isSubmitting ? "Sending…" : "Send me my free report"}
         </button>
 
         <p className="text-xs text-text-muted">
           We&rsquo;ll email your report to this address and may follow up about it. That&rsquo;s it. See our{" "}
           <a href="/legals/privacy-policy" className="underline underline-offset-2">privacy policy</a>.
         </p>
+        </>}
       </div>
     </form>
   );
