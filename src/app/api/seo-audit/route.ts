@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { seoAuditSchema } from "@/lib/seo-audit/schema";
+import { seoAuditSchema, siteOrigin } from "@/lib/seo-audit/schema";
 
 /** Turns the form into a request to the report service. The service key stays on this server. */
 export async function POST(request: Request) {
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
   const local = d.market === "local" || d.market === "both";
   const payload = {
-    website: d.website,
+    website: siteOrigin(d.website),
     business_name: d.business_name,
     offer: d.offer,
     customer: d.customer,
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     state: local ? d.state || null : null,
     email: d.email,
     keywords: d.keywords || null,
-    competitors: (d.competitors ?? []).filter(Boolean),
+    competitors: (d.competitors ?? []).filter(Boolean).map(siteOrigin).filter(Boolean),
     known_issues: d.known_issues || null,
     client_ip: ip,
   };
@@ -87,11 +87,12 @@ export async function POST(request: Request) {
 }
 
 function clientIp(request: Request): string {
-  // Railway's edge sets X-Real-IP; the first X-Forwarded-For entry is whatever the client sent.
-  return (
-    request.headers.get("x-real-ip")?.trim() ||
-    (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
-  );
+  // Railway's edge sets X-Real-IP to the client's address. Without it, take the last
+  // X-Forwarded-For entry (added by the proxy), never the first (whatever the client sent).
+  const real = request.headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  const hops = (request.headers.get("x-forwarded-for") ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  return hops.at(-1) ?? "";
 }
 
 async function turnstileOk(token: string | undefined, ip: string): Promise<boolean> {

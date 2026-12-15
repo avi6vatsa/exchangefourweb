@@ -17,24 +17,26 @@ export const US_STATES = [
 
 const STATE_CODES = [...US_STATES.map(([code]) => code), "outside_us"] as const;
 const REQUIRED = "This field is required.";
+const SITE_MSG = "Enter a website address, like yourbusiness.com.";
+
+/** "https://host/" for a plain public domain the visitor typed, or null. Mirrors the service's check. */
+export function siteOrigin(v: string): string | null {
+  const raw = v.trim();
+  if (!raw || raw.includes("@") || raw.includes("\\")) return null;
+  try {
+    const u = new URL(raw.includes("//") ? raw : `https://${raw}`);
+    if (!["http:", "https:"].includes(u.protocol) || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)) return null;
+    return `${u.protocol}//${u.hostname.toLowerCase()}/`;
+  } catch {
+    return null;
+  }
+}
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
 
 /** What the visitor fills in. */
 export const seoAuditFormSchema = z
   .object({
-    website: z
-      .string()
-      .trim()
-      .min(1, REQUIRED)
-      .max(300)
-      .refine((v) => {
-        try {
-          const u = new URL(v.includes("//") ? v : `https://${v}`);
-          return ["http:", "https:"].includes(u.protocol) && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname);
-        } catch {
-          return false;
-        }
-      }, "Enter your website address, like yourbusiness.com."),
+    website: z.string().trim().min(1, REQUIRED).max(300).refine((v) => siteOrigin(v) !== null, SITE_MSG),
     business_name: z.string().trim().min(1, REQUIRED).max(120),
     offer: z.string().trim().min(1, REQUIRED).max(300),
     customer: z.string().trim().min(1, REQUIRED).max(300),
@@ -43,7 +45,10 @@ export const seoAuditFormSchema = z
     state: z.enum(STATE_CODES).optional().or(z.literal("")),
     email: z.string().trim().min(1, REQUIRED).email("Please enter a valid email.").max(256),
     keywords: optionalText(500),
-    competitors: z.array(z.string().trim().max(300)).max(3).optional(),
+    competitors: z
+      .array(z.string().trim().max(300).refine((v) => v === "" || siteOrigin(v) !== null, SITE_MSG))
+      .max(3)
+      .optional(),
     known_issues: optionalText(500),
     // Honeypot: hidden from people. Anything in it means a bot; the API route answers "queued" and drops it.
     company_site: z.string().max(500).optional(),
