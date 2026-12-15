@@ -190,22 +190,13 @@ export const VALUE_PROPS = [
   },
 ];
 
-/**
- * `image` is a path under /public, e.g. "/team/devin-angus.jpg". Leave it out
- * and the card renders an initials monogram instead of an empty box.
- *
- * The previous site's photos are not reusable: its markup pointed at Webflow
- * template placeholders (Sidney-Lindner, Patty-Essenburg, Sean) — stock images
- * of unrelated people, never actual photos of this team. They are also gone:
- * the Webflow CDN returns 403 for an unpublished site and there are no Wayback
- * snapshots. Real photos have to come from the client.
- */
+/** Portraits and titles from the production About page. */
 export type TeamMember = { name: string; title: string; image?: string };
 
 export const TEAM: TeamMember[] = [
-  { name: "Devin Angus", title: "Co-Founder & CEO" },
-  { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist" },
-  { name: "Ryan Bester", title: "Key Accounts Manager" },
+  { name: "Devin Angus", title: "Co-Founder", image: "/team/devin-angus.webp" },
+  { name: "Avi Vatsa", title: "Co-Founder & CEO", image: "/team/avi-vatsa.webp" },
+  { name: "Ryan Bester", title: "Key Accounts Manager", image: "/team/ryan-bester.webp" },
 ];
 
 /** "Devin Angus" -> "DA". Used when no photo is supplied. */
