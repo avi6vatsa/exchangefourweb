@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./circle.css";
 @import "./prose.css";
+@import "./cases.css";
 
 :root {
   --color-bg: #f0e7e9;
@@ -14,6 +15,20 @@
   --color-nav: #0c1f39;
   --color-secondary-hover: #e8dadc;
   --color-button-hover: #404040;
+  /* Form validation text. 5.4:1 on --color-bg, so it clears WCAG AA. The
+     previous #ff7171 measured 2.2:1 there — a red that reads as an error to
+     anyone who can see it well, and as nothing at all to anyone who cannot.
+     The dark-background value below is unused today (every form sits on the
+     light background) but keeps the pair honest if one ever moves. */
+  --color-error: #b3261e;
+  --color-error-on-dark: #ffb3b3;
+}
+
+/* Matches how the rest of the palette flips: these classes are set by the
+   scroll timelines, and only ever change what is behind the text. */
+body.dark,
+body.red {
+  --color-error: var(--color-error-on-dark);
 }
 
 @theme inline {
@@ -28,6 +43,7 @@
   --color-nav: var(--color-nav);
   --color-secondary-hover: var(--color-secondary-hover);
   --color-button-hover: var(--color-button-hover);
+  --color-error: var(--color-error);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
 }

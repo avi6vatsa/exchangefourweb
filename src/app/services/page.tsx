@@ -8,7 +8,7 @@ import { VALUE_PROPS, TESTIMONIALS_SERVICES } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
-  title: "Exchangefour | Services",
+  title: "Services | Exchange Four Agency",
   description:
     "360° marketing coverage under one roof — strategy, execution, and optimization from one accountable growth team.",
 };
@@ -19,17 +19,17 @@ export default function ServicesPage() {
       {/* Hero */}
       <section className="px-6 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
         <div className="mx-auto max-w-4xl text-center">
-          <Reveal>
+          <Reveal priority>
             <h1>Commercial Intelligence x Measurable Results.</h1>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal priority>
             <p className="mx-auto mt-6 max-w-xl text-lg text-text-muted">
               We unite strategy, execution, automation, and analytics under
               one roof — connecting vision with accountability and turning
               ideas into results you can measure.
             </p>
           </Reveal>
-          <Reveal delay={0.2}>
+          <Reveal priority>
             <div className="mt-10 flex justify-center">
               <Button href="/contact">Get in touch</Button>
             </div>

@@ -2,21 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
   { href: "/services", label: "Services" },
+  // Sits here to match the reference, which places Case studies between
+  // Services and Contact.
+  { href: "/case-studies", label: "Case studies" },
   // Not in the reference site's nav — added so the new content section is
   // reachable at all. Remove this line if you want strict nav parity.
   { href: "/blog", label: "Insights" },
 ];
 
+const MENU_LINKS = [...NAV_LINKS, { href: "/contact", label: "Contact us" }];
+
+/**
+ * Routes whose bundle reaches GSAP: the homepage for its scroll timelines,
+ * /services for the rotating diagram. They share one 111KB chunk, so a prefetch
+ * of either downloads it. Keep this in step with what actually imports
+ * lib/gsap.ts — if a third route starts animating, add it here or that chunk
+ * quietly returns to every page.
+ */
+const GSAP_ROUTES = new Set(["/", "/services"]);
+
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -25,24 +42,85 @@ export default function Navbar() {
     };
   }, [open]);
 
+  /**
+   * Keyboard behaviour for the open menu: Escape closes it, and Tab cycles
+   * within it.
+   *
+   * The panel covers the page but does not contain the page, so without a trap
+   * Tab walks straight out of it and into links the visitor cannot see — with
+   * the focus ring going somewhere off screen. The hamburger is deliberately
+   * part of the cycle: while the menu is open it is the close button, and
+   * excluding it would leave Escape as the only way out.
+   */
+  useEffect(() => {
+    if (!open) return;
+
+    const focusable = () => {
+      const inPanel = panelRef.current
+        ? Array.from(
+            panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+          )
+        : [];
+      return buttonRef.current ? [buttonRef.current, ...inPanel] : inPanel;
+    };
+
+    focusable()[1]?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const items = focusable();
+      if (items.length < 2) return;
+
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey ? index - 1 : index + 1;
+
+      if (index === -1 || next < 0 || next >= items.length) {
+        event.preventDefault();
+        items[event.shiftKey ? items.length - 1 : 0].focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  // Closing must hand focus back to what opened it, or focus falls to the top
+  // of the document and a keyboard visitor starts over.
+  useEffect(() => {
+    if (wasOpen.current && !open) buttonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+
   return (
-    <header className="navbar_component fixed top-0 right-0 left-0 z-[100]">
+    <header className="navbar_component pointer-events-none fixed top-0 right-0 left-0 z-[95]">
       {/* Just a hamburger. The reference has no inline nav links, and the
           wordmark that would sit opposite is commented out in its markup — so
           the empty .nav_title_heading slot below is all that belongs there.
           The logo and CTA live in TopBar (.topb), which floats above this. */}
       <div className="navbar flex items-center justify-between">
         <button
+          ref={buttonRef}
+          type="button"
           aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls={menuId}
           onClick={() => setOpen((v) => !v)}
-          className="menu-button left relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5"
+          className="menu-button left pointer-events-auto relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5"
         >
           <span
+            aria-hidden="true"
             className={`menu-icon2_line-top block h-[1.5px] w-6 bg-text transition-transform duration-300 ${
               open ? "translate-y-[3.5px] rotate-45" : ""
             }`}
           />
           <span
+            aria-hidden="true"
             className={`menu-icon2_line-bottom block h-[1.5px] w-6 bg-text transition-transform duration-300 ${
               open ? "-translate-y-[3.5px] -rotate-45" : ""
             }`}
@@ -52,48 +130,65 @@ export default function Navbar() {
         <div className="nav_title_heading" />
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 top-[65px] z-[90] flex flex-col justify-between bg-bg-dark px-8 py-12 text-text-on-dark"
-          >
-            <nav className="flex flex-col gap-6">
-              {[...NAV_LINKS, { href: "/contact", label: "Contact us" }].map(
-                (link, i) => (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * i, duration: 0.4 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      className={`text-4xl font-medium transition-colors ${
-                        pathname === link.href
-                          ? "text-white"
-                          : "text-text-muted-on-dark hover:text-white"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  </motion.div>
-                )
-              )}
-            </nav>
-            <a
-              href="mailto:info@exchangefour.com"
-              className="text-sm text-text-muted-on-dark"
+      {/* Always in the DOM, hidden by CSS — which is what the reference does,
+          and the reason matters: mounted only when open, these links appear in
+          no server HTML at all, so a crawler never sees that the site has an
+          About, Services or Case studies page. The sitemap still gets them
+          indexed, but nothing on any page points at them.
+
+          Animated with CSS rather than framer-motion so the panel cannot get
+          stuck mid-transition if requestAnimationFrame is throttled, and so
+          there is nothing to unmount on a route change — the exact shape of
+          problem behind the earlier navigation crash. `visibility` is what
+          hides it, delayed by the fade length so the exit is not cut off. */}
+      <div
+        ref={panelRef}
+        id={menuId}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={`menu_panel${open ? " is-open" : ""} fixed inset-0 top-[65px] z-[110] flex flex-col justify-between bg-bg-dark px-8 py-12 text-text-on-dark`}
+      >
+        <nav aria-label="Primary" className="flex flex-col gap-6">
+          {MENU_LINKS.map((link, i) => (
+            <div
+              key={link.href}
+              className="menu_link_wrapper"
+              style={{ "--menu-index": i } as React.CSSProperties}
             >
-              info@exchangefour.com
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <Link
+                href={link.href}
+                /* This panel stays mounted (hidden, not unmounted), so its
+                   links are in the viewport geometrically and prefetch on every
+                   page. Both GSAP routes share one 111KB chunk, so prefetching
+                   either pulled it site-wide — after load, so it never cost
+                   LCP, but it is bytes nobody on that page executes and
+                   Lighthouse counts them as unused JavaScript. Suppressing only
+                   "/" was not enough: the Services link fetched the same
+                   chunk. */
+                prefetch={GSAP_ROUTES.has(link.href) ? false : undefined}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`text-4xl font-medium transition-colors ${
+                  pathname === link.href
+                    ? "text-white"
+                    : "text-text-muted-on-dark hover:text-white"
+                }`}
+              >
+                {link.label}
+              </Link>
+            </div>
+          ))}
+        </nav>
+        <a
+          href="mailto:avi@exchangefour.com"
+          className="text-sm text-text-muted-on-dark"
+        >
+          avi@exchangefour.com
+        </a>
+      </div>
     </header>
   );
 }

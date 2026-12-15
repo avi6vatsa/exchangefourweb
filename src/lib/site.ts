@@ -16,3 +16,12 @@ export const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
 export const SITE_URL = (
   process.env.SITE_URL ?? "https://www.exchangefour.com"
 ).replace(/\/+$/, "");
+
+/**
+ * GA4 measurement ID. Analytics is opt-in per environment for the same reason
+ * indexing is: without this gate, every local run and preview deploy would
+ * report into the production property and corrupt the numbers.
+ *
+ * NEXT_PUBLIC_ because gtag.js runs in the browser.
+ */
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID;

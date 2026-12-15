@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legals/terms-and-conditions" },
   title: "Terms & Conditions | Exchange Four Agency",
   description:
-    "The terms governing your use of the Exchange Four Agency website.",
+    "The terms governing your use of the Exchange Four Agency website, covering acceptable use, intellectual property, third-party links and liability.",
 };
 
 export default function TermsPage() {
@@ -98,7 +98,7 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions about these terms can go to{" "}
-        <a href="mailto:info@exchangefour.com">info@exchangefour.com</a>.
+        <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>.
       </p>
     </LegalPage>
   );

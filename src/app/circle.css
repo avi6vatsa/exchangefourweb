@@ -11,8 +11,14 @@
    ========================================================================== */
 
 :root {
+  /* Bar height, shared by .navbar and the gold CTA so the two can never drift.
+     Hard-coding it in both places is what let the button end up 44px in a 65px
+     bar, floating 10px down on every screen above 991px. */
+  --e4-topbar-h: 65px;
+
   --e4-light: #f0e7e9;
   --e4-dark: #0c1f39;
+  --e4-gold: #b98d37;
   --e4-secondary: #194c8c;
   --e4-primary: #ae9ea1;
 
@@ -38,10 +44,19 @@
    because a section that sits over the dark mask is authored light. */
 body.dark {
   background-color: var(--e4-secondary-bg);
+  /* The spoke labels are coloured for the light ground (4.53:1 there). Left
+     alone they stay #6f6769 while this background turns navy, which measures
+     3.01:1 — under the 4.5:1 minimum. The palette already carries the value
+     meant for a dark ground; overriding the variable fixes all three places it
+     is used at once, and only while this class is applied. */
+  --e4-text-secondary-light: var(--e4-text-secondary-dark);
 }
 
 body.red {
   background-color: var(--e4-tertiary-bg);
+  /* Worse again on the blue: #6f6769 measures 1.56:1 here and the dark-ground
+     value only reaches 2.75:1, so this phase needs the light text colour. */
+  --e4-text-secondary-light: var(--e4-text-secondary);
 }
 
 body.overflow-hidden {
@@ -92,7 +107,7 @@ html.lenis body {
 }
 
 .navbar {
-  height: 65px;
+  height: var(--e4-topbar-h);
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   border-bottom: 1px solid var(--e4-lines-over-white);
@@ -107,9 +122,22 @@ html.lenis body {
   right: 0;
   width: calc(100% - 4rem);
   margin: auto;
-  z-index: 95;
+  /* Above .navbar_component (95). That component paints the opaque light bar
+     and spans the full width, so at a lower z-index the logo and the gold CTA
+     were painted behind it on every non-homepage, and were unclickable
+     everywhere — the navbar's empty strip swallowed the pointer. */
+  z-index: 100;
   display: flex;
   justify-content: space-between;
+  /* The bar is a full-width flex container with a gap in the middle; letting it
+     receive pointer events would block whatever is beneath that gap. Only the
+     two real controls opt back in. */
+  pointer-events: none;
+}
+
+.topb .topimg,
+.topb .topbtn {
+  pointer-events: auto;
 }
 
 .topb .topimg {
@@ -122,27 +150,91 @@ html.lenis body {
   padding: 8px 5px 0;
 }
 
+/* The gold CTA.
+   Padding lives on the anchor, not on this wrapper. With it here the gold box
+   measured 124x63 while the clickable link inside was only 64x19 — the whole
+   padded area looked pressable and wasn't, and 19px fails the 24x24 minimum
+   target size. Moving it makes the visual button and the hit area one thing. */
 .topb .topbtn {
-  display: inline-block;
-  padding: 20px 30px;
+  display: inline-flex;
+  padding: 0;
   border: none;
-  background-color: #b98d37;
-  color: #fff;
+  background-color: var(--e4-gold);
+  /* Pinned to the top of the bar rather than centred. Centring it left the
+     button floating 10px down inside a 65px bar on every desktop width. */
+  align-self: flex-start;
 }
 
 .topb .topbtn a {
-  position: relative;
-  top: 3px;
-  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Fills the bar, and does so identically at every width — the button and the
+     bar read from the same variable. An explicit height rather than padding or
+     `align-self: stretch`: stretch would size it to whichever sibling happens
+     to be tallest, which is the logo, and that is 63px on desktop but 44px
+     below 991px. 65px is also far past the 24x24 minimum target size, which
+     was the original reason for touching this at all. */
+  height: var(--e4-topbar-h);
+  padding: 0 1.5rem;
+  /* 20px/700 is load-bearing, not styling. White on the brand gold is 3.03:1,
+     under the 4.5:1 AA minimum for normal text — but WCAG applies a 3:1
+     threshold to large text, which is >=18.66px bold or >=24px regular. At this
+     size and weight the label qualifies and 3.03:1 passes, so the gold and the
+     white both stay exactly as they are.
+
+     The margin is 0.03. Anything that lightens --e4-gold, or drops this below
+     18.66px or below 700, puts it back in violation. If that ever needs to
+     change, switch the colour to #1a1a1a (5.74:1) rather than shaving this. */
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
 }
 
-body.homepage_body .navbar_component {
+/* The bar was authored desktop-only: a 4rem left inset, a 250px logo slot and
+   a 20px/30px button. At 390px that left barely 200px for the logo and jammed
+   the gold CTA flush against the screen edge with no gutter and no room for its
+   label. */
+@media screen and (max-width: 991px) {
+  .topb {
+    left: 0;
+    width: 100%;
+    padding-left: 4.25rem; /* clears the hamburger */
+    padding-right: 0.75rem;
+    align-items: center;
+  }
+
+  .topb .topimg {
+    width: auto;
+    max-width: 42vw;
+  }
+
+  .topb .topimg img {
+    max-height: 44px;
+    padding: 6px 0 0;
+  }
+
+  /* No size override for .topbtn here any more — the button is deliberately
+     one size at every width. Only the bar's own gutters change. */
+}
+
+/* Keyed on .circle-section — which only the homepage renders, and which is in
+   its server HTML — rather than on a body class added by an effect.
+
+   These two rules decide layout, so applying them after hydration moved the
+   hero down by the navbar's 65px and shrank it below 100svh until the class
+   landed: a dead-certain 0.080 layout shift on every single load, measured 8
+   times out of 8. Matching on markup the server already sent makes the
+   homepage's geometry true at first paint instead of one frame later. */
+body:has(.circle-section) .navbar_component {
   background-color: transparent;
 }
 
 /* The bar is fixed, so the homepage hero can start at y=0 with the nav floating
    over it (as the reference does). Every other page needs the height back. */
-body:not(.homepage_body) .main-wrapper {
+body:not(:has(.circle-section)) .main-wrapper {
   padding-top: 65px;
 }
 
@@ -779,6 +871,11 @@ body.red .menu-icon2_line-bottom {
   background-color: var(--e4-secondary-bg);
   justify-content: flex-start;
   align-items: flex-start;
+  /* This box paints its own navy ground, so the muted text inside it needs the
+     dark-ground value — the light-ground one measured 3.01:1 here, under the
+     4.5:1 minimum. Overriding the variable rather than the colour catches both
+     places inside this box that use it. */
+  --e4-text-secondary-light: var(--e4-text-secondary-dark);
 }
 
 .line_box_circle {

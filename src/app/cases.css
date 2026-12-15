@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Scroll reveal — see components/Reveal.tsx.
+
+   Hidden by default and revealed by a class the observer adds, which matches
+   what framer-motion did before. The <noscript> override in the layout keeps
+   the page readable if scripts never run; without it a JS failure would leave
+   every revealed section invisible.
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(48px) scale(0.98);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   The full-screen menu panel.
+
+   Kept in the DOM and hidden with CSS, matching the reference — its nav links
+   are in its server HTML, ours were not, so no crawler could see that this
+   site has an About, Services or Case studies page.
+
+   `visibility` does the hiding: opacity alone would leave an invisible layer
+   over the page, and `display: none` cannot transition. Hiding is delayed by
+   the fade length so the exit animation is not cut off, and applied instantly
+   on open so the panel is interactive as it appears.
+   ========================================================================== */
+
+.menu_panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-16px);
+  pointer-events: none;
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 300ms;
+}
+
+.menu_panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Links stagger in on open. `--menu-index` is set per item in the component. */
+.menu_link_wrapper {
+  opacity: 0;
+  transform: translateX(-16px);
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+
+.menu_panel.is-open .menu_link_wrapper {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(var(--menu-index, 0) * 50ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu_panel,
+  .menu_panel .menu_link_wrapper {
+    /* Not 0s: visibility still needs its delay to sit after the (instant)
+       fade, and a 0s transition on visibility would hide the panel at once. */
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+  .menu_panel {
+    transition:
+      opacity 1ms linear,
+      transform 1ms linear,
+      visibility 0s linear 1ms;
+  }
+  .menu_panel.is-open {
+    transition:
+      opacity 1ms linear,
+      transform 1ms linear,
+      visibility 0s linear 0s;
+  }
+}
+
+/* ==========================================================================
+   Case studies — the industry marquee on /case-studies.
+
+   CSS-only on purpose. The homepage already runs 197 GSAP tweens across 11
+   ScrollTriggers, and a decorative ticker does not need to join that: no JS
+   means nothing to tear down on a route change, which is the exact class of
+   problem that caused the navigation crash.
+   ========================================================================== */
+
+.marquee {
+  /* The track is wider than the viewport by design; clip it here rather than
+     letting it reach `body`, which is overflow-x: clip site-wide. */
+  overflow: hidden;
+}
+
+.marquee_track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 60s linear infinite;
+}
+
+.marquee_group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee_item {
+  padding: 0 1.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+/* The dot between items — a border would sit at the edge of the padding box
+   and read as a divider between groups rather than between words. */
+.marquee_item::after {
+  content: "·";
+  margin-left: 1.75rem;
+  color: var(--color-line);
+}
+
+/* Two identical groups scrolled by exactly half the track gives a seamless
+   loop; translating by a fixed pixel amount would jump on a different count. */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee_track {
+    animation: none;
+  }
+  /* Stopped mid-loop the second copy is dead weight, and the first would sit
+     flush to the edge — so scroll it by hand instead of animating. */
+  .marquee {
+    overflow-x: auto;
+  }
+}

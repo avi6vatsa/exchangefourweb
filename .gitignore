@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Source decks for the case studies — 5MB of PowerPoint exports, not shipped.
+case studies/
+case-studies-audit.md

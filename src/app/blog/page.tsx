@@ -22,7 +22,22 @@ function formatDate(value: string | null) {
 }
 
 export default async function BlogIndex() {
-  const pages = await listPublishedPages();
+  /* `listPublishedPages` throws if the content store is unreachable, which took
+     this whole page down with a 500. Caught here so an outage degrades to the
+     rest of the site — header, footer, navigation — instead of an error screen.
+     Nothing is cached (force-dynamic), so the next request recovers on its own.
+
+     Deliberately kept separate from the empty case below: telling a visitor
+     "no articles yet" when there are fourteen and the database is simply down
+     is worse than saying nothing. */
+  let pages: Awaited<ReturnType<typeof listPublishedPages>> = [];
+  let unavailable = false;
+  try {
+    pages = await listPublishedPages();
+  } catch (error) {
+    unavailable = true;
+    console.error("Blog index: content store unavailable", error);
+  }
 
   // `path` is the authoritative route. A row without one cannot be linked, so
   // it is dropped rather than rendered as a dead entry.
@@ -41,7 +56,16 @@ export default async function BlogIndex() {
             Writing on strategy, AI and measurable growth.
           </h1>
 
-          {articles.length === 0 ? (
+          {unavailable ? (
+            <p className="mt-10 max-w-[34rem] text-[1rem] leading-[1.5] text-text-muted">
+              Our articles are temporarily unavailable. Please try again shortly
+              — or{" "}
+              <Link href="/contact" className="text-accent underline underline-offset-4">
+                get in touch
+              </Link>{" "}
+              if you were looking for something specific.
+            </p>
+          ) : articles.length === 0 ? (
             <p className="mt-10 max-w-[34rem] text-[1rem] leading-[1.5] text-text-muted">
               No published articles yet. New pieces appear here automatically as
               soon as they are published — this page reads live from the content

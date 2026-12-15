@@ -190,11 +190,33 @@ export const VALUE_PROPS = [
   },
 ];
 
-export const TEAM = [
+/**
+ * `image` is a path under /public, e.g. "/team/devin-angus.jpg". Leave it out
+ * and the card renders an initials monogram instead of an empty box.
+ *
+ * The previous site's photos are not reusable: its markup pointed at Webflow
+ * template placeholders (Sidney-Lindner, Patty-Essenburg, Sean) — stock images
+ * of unrelated people, never actual photos of this team. They are also gone:
+ * the Webflow CDN returns 403 for an unpublished site and there are no Wayback
+ * snapshots. Real photos have to come from the client.
+ */
+export type TeamMember = { name: string; title: string; image?: string };
+
+export const TEAM: TeamMember[] = [
   { name: "Devin Angus", title: "Co-Founder & CEO" },
   { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist" },
   { name: "Ryan Bester", title: "Key Accounts Manager" },
 ];
+
+/** "Devin Angus" -> "DA". Used when no photo is supplied. */
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export const PROCESS_STEPS = [
   {

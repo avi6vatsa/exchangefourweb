@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 /**
  * Read access to the `pages` table — published SEO content written by the
@@ -24,6 +24,24 @@ export type PageRow = {
   body_html: string | null;
   body_markdown: string | null;
   target_keyword: string | null;
+  /**
+   * Not yet a column on `pages` — declared optional so it flows through the
+   * moment the content pipeline adds it, with no code change here. Until then
+   * the article route derives a description from the body. A target keyword is
+   * a search phrase, not a summary, and must never be used for this.
+   */
+  meta_description?: string | null;
+  /**
+   * Search-result title, separate from `title` so the two can differ — a `<h1>`
+   * can run long, a `<title>` gets truncated around 60 characters. Also not yet
+   * a column on `pages`, so every article currently falls back to `title`.
+   *
+   * Deliberately absent from LIST_COLUMNS below: PostgREST errors on a column
+   * that does not exist, so naming it there would break the whole blog index
+   * until the pipeline adds it. `getPublishedPageByPath` selects `*`, which
+   * simply omits the key until then.
+   */
+  meta_title?: string | null;
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;
@@ -41,7 +59,7 @@ export function normalisePath(path: string): string {
 }
 
 export async function listPublishedPages(): Promise<PageRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("pages")
     .select(LIST_COLUMNS)
     .eq("status", "published")
@@ -66,7 +84,7 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
   const target = normalisePath(path);
   if (target === "/") return null;
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("pages")
     .select("*")
     .eq("status", "published")

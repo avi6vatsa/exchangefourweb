@@ -6,6 +6,12 @@ reference-spec.md
 CLAUDE.md
 AGENTS.md
 .claude/
+markdown-preview.html
+
+# Source material and its audit. The decks are 5MB of client PowerPoints and the
+# audit lists unresolved errors in them — neither belongs on a public host.
+case studies/
+case-studies-audit.md
 
 # Build artefacts and deps: Railway installs and builds on its own.
 node_modules/

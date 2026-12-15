@@ -180,3 +180,43 @@
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+
+/* GitHub-flavoured task lists, which the pipeline began emitting with the
+   22 Aug article. marked outputs a bare `<li><input type="checkbox">` with no
+   class of its own, so the list is identified by what it contains rather than
+   by a class name — without this the bullet sits beside the checkbox and the
+   text wraps underneath it. */
+.article-body ul:has(> li > input[type="checkbox"]) {
+  padding-left: 0;
+}
+
+.article-body li:has(> input[type="checkbox"]) {
+  position: relative;
+  padding-left: 1.9rem;
+  list-style: none;
+}
+
+.article-body li:has(> input[type="checkbox"])::marker {
+  content: none;
+}
+
+.article-body input[type="checkbox"] {
+  position: absolute;
+  top: 0.35em;
+  left: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+}
+
+/* Column alignment from `|:---|---:|`. marked emits the legacy `align`
+   attribute; browsers still honour it, but relying on deprecated presentational
+   attributes is fragile, so it is restated as CSS. */
+.article-body th[align="left"],
+.article-body td[align="left"] { text-align: left; }
+
+.article-body th[align="center"],
+.article-body td[align="center"] { text-align: center; }
+
+.article-body th[align="right"],
+.article-body td[align="right"] { text-align: right; }

@@ -13,7 +13,10 @@ export default function TopBar() {
   return (
     <div className="topb">
       <div className="topimg">
-        <Link href="/">
+        {/* Not prefetched: the logo is on every page and the homepage is the
+            only route carrying GSAP, so prefetching it shipped a 43KB chunk to
+            routes that never execute it. See Navbar for the same reasoning. */}
+        <Link href="/" prefetch={false}>
           <Image
             src="/eflogo.png"
             alt="Exchange Four Agency"

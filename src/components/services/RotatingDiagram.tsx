@@ -64,10 +64,6 @@ export default function RotatingDiagram() {
     };
   }, []);
 
-  const total = SERVICES_DIAGRAM.length;
-  const prevIndex = (activeIndex - 1 + total) % total;
-  const nextIndex = (activeIndex + 1) % total;
-
   return (
     <>
       {/* Mobile / tablet: plain stacked list */}
@@ -106,8 +102,22 @@ export default function RotatingDiagram() {
         </div>
 
         <div className="absolute inset-0">
+          {/* Inactive panels are fully hidden rather than held at 0.25.
+              The two either side of the active one used to "peek" at a quarter
+              opacity, which put their text at 1.81:1 (heading) and 1.43:1
+              (description) against the light ground — the only accessibility
+              failures left on the site, and not transient: with no mouse
+              movement, panels 1 and 7 sat there permanently from page load.
+
+              Raising the opacity instead cannot work. The heading clears 4.5:1
+              from 0.55 up, but the description is already muted #55565c
+              (6.03:1 at full strength) and fails at every value below 1.0 —
+              4.31:1 even at 0.85. There is no opacity that keeps a fade and
+              meets AA, so the fade goes. Five of the eight panels already
+              snapped 0 -> 1 with no fade; now all seven inactive ones behave
+              alike. */}
           {SERVICES_DIAGRAM.map((service, i) => {
-            const state = i === activeIndex ? 1 : i === prevIndex || i === nextIndex ? 0.25 : 0;
+            const state = i === activeIndex ? 1 : 0;
             return (
               <div
                 key={service.key}

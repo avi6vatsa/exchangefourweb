@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import Footer from "@/components/Footer";
 import ContactCta from "@/components/ContactCta";
-import { TEAM, PROCESS_STEPS, DIRECTION_TIMELINE } from "@/lib/content";
+import { TEAM, PROCESS_STEPS, DIRECTION_TIMELINE, initials } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "Exchangefour | About",
+  title: "About | Exchange Four Agency",
   description:
     "Exchange Four brings strategic leadership, revenue intelligence, and operational discipline under one roof.",
 };
@@ -17,7 +17,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="px-6 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
         <div className="mx-auto max-w-4xl text-center">
-          <Reveal>
+          <Reveal priority>
             <h1>Meet the people behind the work</h1>
           </Reveal>
         </div>
@@ -26,7 +26,7 @@ export default function AboutPage() {
       {/* Intro statement */}
       <section className="border-t border-line/20 px-6 py-24 md:px-10 md:py-32">
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
-          <Reveal>
+          <Reveal priority>
             {/* Not an <h2>. The reference carries this as bold text inside a
                 paragraph, so promoting it added a heading the original does not
                 have. Kept visually prominent, but out of the heading outline. */}
@@ -36,7 +36,7 @@ export default function AboutPage() {
               </strong>
             </p>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal priority>
             <p className="text-lg text-text-muted">
               Exchange Four was built on the belief that marketing works best
               when commercial thinking and creative strategy are aligned from
@@ -65,7 +65,29 @@ export default function AboutPage() {
             {TEAM.map((member, i) => (
               <Reveal key={member.name} delay={i * 0.1}>
                 <div className="group border border-line/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-line/60 hover:shadow-lg hover:shadow-line/10">
-                  <div className="mb-6 aspect-square w-full bg-gradient-to-br from-line/20 to-accent/10 transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <div className="mb-6 aspect-square w-full overflow-hidden bg-gradient-to-br from-line/20 to-accent/10 transition-transform duration-500 group-hover:scale-[1.02]">
+                    {member.image ? (
+                      /* Plain <img>: these are static files under /public and the
+                         card fixes the aspect ratio, so next/image adds nothing
+                         here. Matches how TopBar loads the logo. */
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      /* Initials rather than an empty box, so a card without a
+                         photo reads as designed instead of broken. */
+                      <span
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center font-[family-name:var(--font-heading)] text-5xl font-medium tracking-[0.02em] text-text-muted/40 select-none"
+                      >
+                        {initials(member.name)}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-lg font-medium">{member.name}</p>
                   <p className="text-sm text-text-muted">{member.title}</p>
                 </div>

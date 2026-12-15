@@ -2,9 +2,21 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /**
+   * AVIF ahead of WebP. Next only serves a format the requesting browser
+   * accepts, so this is additive — anything without AVIF support still gets
+   * the WebP it gets today. Added because the audit's "improve image delivery"
+   * finding was ~20KiB on a case study page, and AVIF typically lands 20-30%
+   * under WebP at the same quality, which covers it without touching the
+   * source files or the quality setting.
+   */
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+
+  /**
    * `trailingSlash: true` was tried, to match the reference serving
    * exchangefour.com/about/ — but it also applies to route handlers, which made
-   * /api/test-supabase 308-redirect and broke that endpoint's contract.
+   * the API route this app had at the time 308-redirect and broke its contract.
    *
    * Not worth it: Next already answers the legacy /about/ form with a 308 to
    * /about, and a permanent redirect consolidates ranking signals perfectly
