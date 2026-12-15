@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   title: "Exchangefour | Free SEO and AI Search Report",
   description:
     "Get a free, detailed SEO and AI search report. See where you rank on Google, who AI recommends and which changes to make first.",
-  // Not indexed until launch (Plan 2 adds the online version). Remove this line and add the page to sitemap.ts then.
-  robots: { index: false, follow: false },
 };
 
 const coverage = [

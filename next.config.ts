@@ -23,6 +23,19 @@ const nextConfig: NextConfig = {
    * well. The trade was a real defect for a cosmetic URL difference.
    */
 
+  async headers() {
+    // Email links carry private tokens. Block external analytics and outbound referrers here.
+    return [{
+      source: "/seo-audit/report/:path*",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "Content-Security-Policy", value: "script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; frame-ancestors 'self'" },
+      ],
+    }];
+  },
+
   async redirects() {
     return [
       /**
