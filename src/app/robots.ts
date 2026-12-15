@@ -13,7 +13,8 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: [{ userAgent: "*", allow: "/" }],
+    // Report pages are private links sent by email: never crawled.
+    rules: [{ userAgent: "*", allow: "/", disallow: "/seo-audit/report/" }],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };
