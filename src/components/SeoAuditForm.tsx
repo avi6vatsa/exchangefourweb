@@ -25,8 +25,9 @@ const MESSAGES: Record<Exclude<SeoAuditStatus, "queued" | "invalid">, ReactNode>
   non_us: <>These reports only cover US businesses for now. If you&rsquo;d still like to talk, {book}.</>,
   duplicate: (
     <>
-      We&rsquo;ve already built a report for this website in the last 30 days, or for this email today. Check your
-      inbox and your spam folder. Can&rsquo;t find it? {book} and we&rsquo;ll go through it with you.
+      We already have a request for this website from the last 30 days, or one from this email today. If the report
+      went out, it&rsquo;s in your inbox. Check your spam folder too. Can&rsquo;t find it? {book} and we&rsquo;ll go
+      through it with you.
     </>
   ),
   rate_limited: <>That&rsquo;s a lot of reports from one connection today. Try again tomorrow.</>,
