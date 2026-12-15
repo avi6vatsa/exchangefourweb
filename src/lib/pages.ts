@@ -1,7 +1,7 @@
 import { getSupabase } from "@/lib/supabase";
 
 /**
- * Read access to the `pages` table — published SEO content written by the
+ * Read access to the `pages_exchangefour` view — published SEO content written by the
  * separate Python service.
  *
  * `path` is the single source of truth for routing (e.g. "/blog/some-slug").
@@ -10,7 +10,7 @@ import { getSupabase } from "@/lib/supabase";
  * canonical tags to point at 404s before this column existed. Nothing in here
  * routes, links, or canonicalises off `url`.
  *
- * RLS already restricts the anon key to published rows, but every query filters
+ * The site view restricts reads to Exchange Four published rows. Every query filters
  * on status explicitly anyway: it documents intent at the call site and keeps
  * the app correct if the policy is ever loosened.
  */
@@ -60,7 +60,7 @@ export function normalisePath(path: string): string {
 
 export async function listPublishedPages(): Promise<PageRow[]> {
   const { data, error } = await getSupabase()
-    .from("pages")
+    .from("pages_exchangefour")
     .select(LIST_COLUMNS)
     .eq("status", "published")
     // last_published is nullable; nulls sort last so rows without a date don't
@@ -85,7 +85,7 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
   if (target === "/") return null;
 
   const { data, error } = await getSupabase()
-    .from("pages")
+    .from("pages_exchangefour")
     .select("*")
     .eq("status", "published")
     .eq("path", target)
