@@ -1,0 +1,112 @@
+import { z } from "zod";
+import { seoAuditSchema } from "@/lib/seo-audit/schema";
+
+/** Turns the form into a request to the report service. The service key stays on this server. */
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ status: "invalid", errors: {} }, { status: 400 });
+  }
+  const parsed = seoAuditSchema.safeParse(body);
+  if (!parsed.success) {
+    return Response.json(
+      { status: "invalid", errors: z.flattenError(parsed.error).fieldErrors },
+      { status: 400 },
+    );
+  }
+  const d = parsed.data;
+
+  // Bots: a filled honeypot or a form sent within 3 seconds gets a normal-looking answer and nothing else.
+  if (d.company_site || Date.now() - d.started_at < 3000) {
+    return Response.json({ status: "queued" });
+  }
+
+  const ip = clientIp(request);
+  if (process.env.TURNSTILE_SECRET_KEY && !(await turnstileOk(d.turnstile_token, ip))) {
+    return Response.json(
+      { status: "invalid", errors: { turnstile: ["Please complete the check and try again."] } },
+      { status: 400 },
+    );
+  }
+
+  const base = process.env.SEO_AUDIT_SERVICE_URL;
+  const key = process.env.SEO_AUDIT_SERVICE_KEY;
+  if (!base || !key) {
+    console.error("seo-audit: SEO_AUDIT_SERVICE_URL or SEO_AUDIT_SERVICE_KEY is not set");
+    return Response.json({ status: "error" }, { status: 503 });
+  }
+
+  const local = d.market === "local" || d.market === "both";
+  const payload = {
+    website: d.website,
+    business_name: d.business_name,
+    offer: d.offer,
+    customer: d.customer,
+    market: d.market,
+    city: local ? d.city || null : null,
+    state: local ? d.state || null : null,
+    email: d.email,
+    keywords: d.keywords || null,
+    competitors: (d.competitors ?? []).filter(Boolean),
+    known_issues: d.known_issues || null,
+    client_ip: ip,
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(`${base.replace(/\/$/, "")}/api/requests`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Service-Key": key },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+  } catch (e) {
+    console.error("seo-audit: service unreachable", e);
+    return Response.json({ status: "error" }, { status: 503 });
+  }
+
+  if (res.status === 422) {
+    // The service's own checks are stricter in places (business name). Hand its reasons to the form.
+    const detail = ((await res.json().catch(() => ({}))) as { detail?: { loc?: unknown[]; msg?: string }[] }).detail;
+    const errors: Record<string, string[]> = {};
+    for (const item of detail ?? []) {
+      const field = String(item.loc?.[1] ?? "form");
+      (errors[field] ??= []).push(String(item.msg ?? "Check this field.").replace(/^Value error, /, ""));
+    }
+    return Response.json({ status: "invalid", errors }, { status: 400 });
+  }
+  if (!res.ok) {
+    console.error("seo-audit: service answered", res.status);
+    return Response.json({ status: "error" }, { status: 503 });
+  }
+  const { status } = (await res.json()) as { status: string };
+  return Response.json({ status });
+}
+
+function clientIp(request: Request): string {
+  // Railway's edge sets X-Real-IP; the first X-Forwarded-For entry is whatever the client sent.
+  return (
+    request.headers.get("x-real-ip")?.trim() ||
+    (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
+  );
+}
+
+async function turnstileOk(token: string | undefined, ip: string): Promise<boolean> {
+  if (!token) return false;
+  try {
+    const form = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY!, response: token });
+    if (ip) form.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(5000),
+      cache: "no-store",
+    });
+    return Boolean(((await r.json()) as { success?: boolean }).success);
+  } catch {
+    return false;
+  }
+}

@@ -10,6 +10,7 @@ const STATIC_ROUTES = [
   "/about",
   "/services",
   "/contact",
+  // "/seo-audit" goes here at launch (Plan 2), when its noindex comes off.
   "/blog",
   "/legals/terms-and-conditions",
   "/legals/privacy-policy",
