@@ -140,7 +140,7 @@ export async function notifyGrowthBrief(email:string, text:string, reference:str
  const subject="Growth Plan brief · "+reference;
  if(config){
  try{
- const info=await getTransporter(config).sendMail({from:{name:"Exchange Four",address:config.user},to,subject,replyTo:email,text});
+ const info=await getTransporter(config).sendMail({messageId:"<growth-"+reference+"@exchangefour.com>",from:{name:"Exchange Four",address:config.user},to,subject,replyTo:email,text});
  if(info.accepted?.length)return;
  }catch{console.warn("Growth Plan SMTP failed, trying backup")}
  }

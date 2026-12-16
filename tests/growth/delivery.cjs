@@ -12,6 +12,8 @@ const saved = [],
   mailed = [];
 let fail = true;
 const handlers = {};
+process.env.GHL_API_KEY = "local-test";
+let cookie = "";
 function load(id) {
   if (id === "@/lib/ghl")
     return {
@@ -38,19 +40,21 @@ const brief = {
 };
 const send = async (data, origin = "https://www.exchangefour.com") => {
   const body = JSON.stringify(data);
-  return (
-    await handlers.POST(
-      new Request("https://www.exchangefour.com/api/growth-plan", {
-        method: "POST",
-        headers: {
-          origin,
-          "content-type": "application/json",
-          "content-length": String(Buffer.byteLength(body)),
-        },
-        body,
-      }),
-    )
-  ).status;
+  const res = await handlers.POST(
+    new Request("https://www.exchangefour.com/api/growth-plan", {
+      method: "POST",
+      headers: {
+        cookie,
+        origin,
+        "content-type": "application/json",
+        "content-length": String(Buffer.byteLength(body)),
+      },
+      body,
+    }),
+  );
+  const value = res.headers.get("set-cookie");
+  if (value) cookie = value.split(";")[0];
+  return res.status;
 };
 (async () => {
   assert.equal(await send(brief, "https://example.net"), 403);
@@ -58,6 +62,7 @@ const send = async (data, origin = "https://www.exchangefour.com") => {
     assert.equal(await send({ ...brief, [k]: "" }), 400);
   assert.equal(saved.length, 0);
   assert.equal(await send(brief), 503);
+  new Function("exports", "require", outputText)(handlers, load);
   fail = false;
   assert.equal(await send(brief), 200);
   assert.equal(await send(brief), 200);

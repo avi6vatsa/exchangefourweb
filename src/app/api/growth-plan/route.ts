@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import { saveGrowthBrief } from "@/lib/ghl";
 import { notifyGrowthBrief } from "@/lib/mailer";
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     .slice(0, 18);
   const text = [
     "Growth Plan request · " + reference,
-    new Date().toISOString(),
+
     "Name: " + contact,
     "Email: " + email,
     "Website: https://" + website,
@@ -98,6 +98,25 @@ export async function POST(req: Request) {
     saved: false,
     sent: false,
   };
+  // A short-lived signed receipt carries partial delivery across server restarts.
+  const secret =
+    process.env.GHL_API_KEY ||
+    process.env.SMTP_PASS ||
+    process.env.RESEND_API_KEY;
+  const proof = (step: string, hour: number) =>
+    createHmac("sha256", secret || "")
+      .update(["growth-retry", reference, step, hour].join(":"))
+      .digest("hex");
+  const hour = Math.floor(now / 3600000);
+  const token = req.headers
+    .get("cookie")
+    ?.match(/(?:^|; *)growth_retry=([a-f0-9]{64})/)?.[1];
+  if (secret && token) {
+    for (const h of [hour, hour - 1]) {
+      if (token === proof("saved", h)) receipt.saved = true;
+      if (token === proof("sent", h)) receipt.sent = true;
+    }
+  }
   receipts.set(reference, receipt);
   if (!receipt.running) {
     receipt.running = Promise.all([
@@ -122,7 +141,19 @@ export async function POST(req: Request) {
     });
   }
   await receipt.running;
-  if (!receipt.saved || !receipt.sent) return reply(503);
+  if (!receipt.saved || !receipt.sent) {
+    const response = reply(503);
+    if (secret && (receipt.saved || receipt.sent)) {
+      const value = proof(receipt.saved ? "saved" : "sent", hour);
+      response.headers.set(
+        "Set-Cookie",
+        "growth_retry=" +
+          value +
+          "; Path=/api/growth-plan; HttpOnly; Secure; SameSite=Strict; Max-Age=3600",
+      );
+    }
+    return response;
+  }
   console.info("Growth Plan saved and emailed", reference);
   return reply(200);
 }

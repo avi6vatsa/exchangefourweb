@@ -164,8 +164,8 @@ Open the map to see which pages to build, when to follow up and when to stop. A 
 *Choose where to find the next ten buyers.*
 See which channels and potential partners to try first, how to divide your effort and what result would justify spending more.
 
-**12 · The 90-day execution plan**  
-*Put the work on the calendar.*  
+**12 · The 90-day execution plan**
+*Put the work on the calendar.*
 Start with three actions. Then follow a weekly plan that shows who owns each task, what to measure and when to decide whether to keep going.
 
 **Start my Growth Plan →**
