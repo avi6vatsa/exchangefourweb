@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Attribution } from "@/lib/attribution";
 
 /**
@@ -283,27 +284,43 @@ async function tagGrowthContact(config: Config, id: string, completed: boolean) 
   );
   if (result.success === false) throw Error("Growth Plan tagging failed");
   // Only report our two stage flags. Never log other CRM tags or contact details.
-  const returned = new Set((result.tags ?? []).map(tag => tag.toLowerCase()));
+  const returned = new Set(Array.isArray(result.tags) ? result.tags.map(tag => String(tag).toLowerCase()) : []);
   console.info("Growth Plan tags accepted", completed ? "complete" : "start", "started="+returned.has(startedTag.toLowerCase()),"completed="+returned.has(completedTag.toLowerCase()));
+}
+
+// If a tag request fails, retry the tag without appending the same note again.
+const pendingTags = new Map<string, number>();
+async function saveGrowthStage(config:Config,id:string,text:string,completed:boolean) {
+  const key=createHash("sha256").update(JSON.stringify([id,text,completed])).digest("hex");
+  for(const [k,expires] of pendingTags) if(expires<Date.now())pendingTags.delete(k);
+  if(!pendingTags.has(key)){
+    await addNote(config,id,text);
+    pendingTags.set(key,Date.now()+3600000);
+  }
+  try {
+    await tagGrowthContact(config,id,completed);
+  } catch {
+    await new Promise(resolve=>setTimeout(resolve,350));
+    await tagGrowthContact(config,id,completed);
+  }
+  pendingTags.delete(key);
 }
 
 export async function saveGrowthLead(lead:GrowthLead){
   const {config,record}=await ensureGrowthProfile(lead);
   const website="https://"+lead.website;
-  await addNote(config,record.id,[
+  await saveGrowthStage(config,record.id,[
     "Growth Plan · Step 1 completed",
     "Name: "+lead.contact,
     "Email: "+lead.email,
     "Website: "+website,
     "Contact details only. A submitted brief appears as a separate note."
-  ].join("\n"));
-  await tagGrowthContact(config,record.id,false);
+  ].join("\n"),false);
   return record.id;
 }
 
 export async function saveGrowthBrief(lead:GrowthLead,text:string){
   const {config,record} = await ensureGrowthProfile(lead);
-  await addNote(config,record.id,text);
-  await tagGrowthContact(config,record.id,true);
+  await saveGrowthStage(config,record.id,text,true);
   return record.id;
 }

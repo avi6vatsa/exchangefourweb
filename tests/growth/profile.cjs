@@ -84,9 +84,17 @@ new Function("exports", "require", "fetch", code)(api, require, localFetch);
   assert.equal(calls.at(-4)[2].email, "corrected@example.org");
   assert.equal(calls.at(-3)[2].firstName, "Jordan");
   assert.equal(calls.at(-3)[2].website, "https://example.org");
+  tags.clear();
   rejectTag = true;
   await assert.rejects(api.saveGrowthLead(lead));
   await assert.rejects(api.saveGrowthBrief(lead, "Test"));
+  const noteCount = () => calls.filter((c) => c[0].endsWith("/notes")).length;
+  const beforeRetry = noteCount();
+  rejectTag = false;
+  await api.saveGrowthLead(lead);
+  await api.saveGrowthBrief(lead, "Test");
+  assert.equal(noteCount(), beforeRetry);
+  assert.deepEqual([...tags], [started, completed]);
   console.log(
     "PASS additive start and completion tags, corrected email, rejected tag handling",
   );
