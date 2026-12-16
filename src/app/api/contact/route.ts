@@ -20,6 +20,13 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   name: z.string().trim().min(1).max(256),
   email: z.string().trim().email().max(256),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .regex(/^\+?[\d ().-]*$/)
+    .refine((value) => !value || /^\d{7,15}$/.test(value.replace(/\D/g, "")))
+    .optional(),
   message: z.string().trim().min(1).max(5000),
   consent: z.literal(true),
   /* Honeypot: present in the markup, hidden from people, must arrive empty.
@@ -71,7 +78,11 @@ function rateLimited(ip: string): boolean {
 
 function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  return (
+    forwarded?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown"
+  );
 }
 
 export async function POST(request: Request) {
@@ -79,12 +90,18 @@ export async function POST(request: Request) {
   try {
     payload = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Malformed request." },
+      { status: 400 },
+    );
   }
 
   const parsed = schema.safeParse(payload);
   if (!parsed.success) {
-    return NextResponse.json({ ok: false, error: "Invalid submission." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Invalid submission." },
+      { status: 400 },
+    );
   }
 
   // A filled honeypot is a bot. Answer 200 so it learns nothing from the reply.
@@ -105,52 +122,46 @@ export async function POST(request: Request) {
     name: parsed.data.name,
     email: parsed.data.email,
     message: parsed.data.message,
+    phone: parsed.data.phone || undefined,
     attribution: parsed.data.attribution ?? null,
   };
 
-  /* Both paths are attempted independently and neither short-circuits the
-     other. Recording the lead and telling someone about it are different jobs
-     with different failure modes: the CRM being down should not swallow the
-     alert, and a mail server refusing should not lose the record. */
+  // SMTP also serves as an internal recovery copy during a CRM outage.
+  // The browser may only confirm delivery after GHL accepts the enquiry.
   const ghlConfig = getGhlConfig();
   const mailConfig = getMailConfig();
-
-  if (!ghlConfig) console.warn("Contact route: GHL not configured; nothing recorded in the CRM.");
-  if (!mailConfig) console.warn("Contact route: SMTP not configured; no notification sent.");
-
+  const notification = enquiry.phone
+    ? {
+        ...enquiry,
+        message: `Callback requested: ${enquiry.phone}\n\n${enquiry.message}`,
+      }
+    : enquiry;
   const [recorded, notified] = await Promise.all([
     ghlConfig
       ? captureEnquiry(ghlConfig, enquiry).then(
           () => true,
-          (error) => {
-            // Logged in full, reported vaguely — a GHL error can name the
-            // location and the integration.
-            console.error("Contact route: GHL capture failed", error);
-            return false;
-          },
+          () => false,
         )
-      : Promise.resolve(false),
+      : false,
     mailConfig
-      ? sendEnquiryNotification(mailConfig, enquiry).then(
+      ? sendEnquiryNotification(mailConfig, notification).then(
           () => true,
-          (error) => {
-            console.error("Contact route: SMTP notification failed", error);
-            return false;
-          },
+          () => false,
         )
-      : Promise.resolve(false),
+      : false,
   ]);
 
-  /* Only losing both is a failure worth telling the visitor about. If either
-     landed, a human can act on the enquiry, and asking someone to submit again
-     would be inaccurate — the browser still has its own EmailJS send after this
-     anyway, which is a third chance we do not get to observe from here. */
-  if (!recorded && !notified) {
+  if (!notified) console.warn("Contact notification unavailable");
+  if (!recorded) {
+    console.error(
+      ghlConfig
+        ? "Contact CRM delivery incomplete"
+        : "Contact CRM configuration missing",
+    );
     return NextResponse.json(
-      { ok: false, recorded, notified, error: "Could not record the enquiry." },
+      { ok: false, recorded, notified, error: "Could not confirm delivery." },
       { status: 502 },
     );
   }
-
   return NextResponse.json({ ok: true, recorded, notified });
 }

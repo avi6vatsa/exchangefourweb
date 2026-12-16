@@ -1,267 +1,233 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Reveal from "@/components/Reveal";
+import Image from "next/image";
 import Footer from "@/components/Footer";
-import ContactFormLazy from "@/components/ContactFormLazy";
-import { PROCESS_STEPS, SERVICES } from "@/lib/content";
+import ContactForm from "@/components/ContactForm";
+import Reveal from "@/components/Reveal";
+import { SERVICE_LINKS } from "@/lib/serviceLinks";
+import "./contact.css";
 
+const title = "Contact Exchange Four | Marketing & AI Automation";
+const description =
+  "Talk to Exchange Four about running your marketing, improving sales follow-up or building custom AI workflows for your business.";
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
-  title: "Contact | Exchange Four Agency",
-  description:
-    "Tell us what you are trying to fix and we will come back with a straight answer. Talk to Exchange Four about strategy, paid ads, SEO and funnels.",
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    url: "/contact",
+    siteName: "Exchange Four",
+  },
+  twitter: { card: "summary", title, description },
 };
 
-/* One source of truth for the questions, so the visible copy and the
-   structured data below can never drift apart — Google treats FAQ markup that
-   does not match what a visitor can read as a violation, and keeping two lists
-   in step by hand is how that happens.
-
-   Every answer here is drawn from something the site already states: the
-   service list and process steps in lib/content.ts, the published case
-   studies, and the privacy policy. Nothing about pricing, engagement length,
-   response time or location, because none of that is established anywhere yet
-   and inventing it on the page most likely to be read by a prospect would be
-   the worst place to start. */
-const FAQ: Array<{ q: string; a: string; link?: { href: string; label: string } }> = [
+const questions = [
   {
-    q: "What can Exchange Four help with?",
-    /* Titles verbatim from SERVICES so this can never drift from the services
-       page, and not lower-cased — doing that turned "CMO" into "cmo". */
-    a: `Eight areas: ${SERVICES.slice(0, -1)
-      .map((s) => s.title)
-      .join(", ")}, and a ${SERVICES[SERVICES.length - 1].title}.`,
-    link: { href: "/services", label: "See what each one covers" },
+    q: "What happens after I send my message?",
+    a: "Someone on the team will read your message and reply by email. If you leave a number, we’ll call you to talk through what’s happening and what you’ve tried.",
   },
   {
-    q: "Do you advise, or do you build?",
-    a: "Both, and the second is the part most engagements need. We go from infrastructure and automation down to the detail of a single asset — the unglamorous work that turns a strong idea into something that actually runs.",
+    q: "What if I don’t know which service I need?",
+    a: "Start with one example. Where did the last sale fall through? What does your team keep doing by hand? That gives us a place to start, whether you need a new campaign, a better sales conversation or a custom workflow.",
+    link: { href: "/services", label: "See how the services work together" },
   },
   {
-    q: "How do you work alongside our existing team?",
-    a: "As an extension of it rather than a vendor at arm's length. Your institutional knowledge is the part we cannot bring, so the work is built on top of it instead of around it.",
+    q: "Can you work with my team and the tools we use?",
+    a: "Yes. Tell us which parts your team wants to keep. For example, your sales reps can keep taking calls while we connect your ads, inbox and calendar so each rep gets the full conversation before the call.",
+    link: { href: "/ai-automation", label: "Explore custom workflows" },
   },
   {
-    q: "What if we need a specialist you do not have in-house?",
-    a: "That is what the strategic partner network is for. Specialised expertise gets deployed on demand, with every partner working to the same strategy and tied to the same measurable outcomes.",
+    q: "Can I start with a free audit?",
+    a: "Yes. The SEO & AI Search Audit shows how customers find you. The Website Audit looks for what gets in their way once they reach your site.",
+    link: { href: "/seo-audit", label: "SEO & AI Search Audit" },
+    second: { href: "/website-audit", label: "Website Audit" },
   },
   {
-    q: "Can we see results from previous work?",
-    a: "Yes. There are 23 published case studies, each one carrying the actual figures from the campaign rather than a summary of them.",
-    link: { href: "/case-studies", label: "Read the case studies" },
-  },
-  {
-    q: "What happens to the information we send?",
-    a: "It reaches the team directly and is used to answer your enquiry. What we collect, how long it is kept and how to have it removed are all set out in the privacy policy.",
+    q: "How will you use my details?",
+    a: "We use the details you share to respond to your enquiry. You can ask us to update or remove them at any time.",
     link: { href: "/legals/privacy-policy", label: "Read the privacy policy" },
   },
 ];
 
-/* What to write in the message field. The form has one open textarea, so what
-   goes in it decides whether the first reply is useful or another round of
-   questions. Mirrors the "we listen" step: goals, friction points, and why. */
-const WHAT_TO_INCLUDE = [
-  {
-    title: "What you are trying to fix",
-    body: "In your own words. The symptom is enough — you do not need to arrive with a diagnosis.",
-  },
-  {
-    title: "What you have already tried",
-    body: "And what happened. Knowing what did not work saves the first two weeks of any engagement.",
-  },
-  {
-    title: "How you would know it worked",
-    body: "A number, a deadline, or a decision you are trying to make. Anything that makes success checkable.",
-  },
-];
-
+function Logo() {
+  return (
+    <Link
+      href="/"
+      prefetch={false}
+      className="contact-logo"
+      aria-label="Exchange Four home"
+    >
+      <Image
+        width={880}
+        height={272}
+        src="/brand/exchange-four.svg"
+        alt="Exchange Four"
+        unoptimized
+        priority
+      />
+    </Link>
+  );
+}
+function Arrow() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 19 19 5M7 5h12v12" />
+    </svg>
+  );
+}
 export default function ContactPage() {
   return (
-    <>
-      {/* Hero */}
-      <section className="px-6 pb-16 pt-20 md:px-10 md:pb-20 md:pt-28">
-        <div className="mx-auto max-w-4xl text-center">
-          <Reveal priority>
+    <div id="exchange-contact">
+      <header className="mast">
+        <Logo />
+        <nav aria-label="Services and page sections">
+          <button
+            type="button"
+            className="service-trigger"
+            popoverTarget="service-dropdown"
+          >
+            Services
+          </button>
+          <div id="service-dropdown" popover="auto" data-lenis-prevent="">
+            {SERVICE_LINKS.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.label}
+                <span>{item.description}</span>
+              </a>
+            ))}
+            <a className="service-overview" href="/services">
+              All services
+            </a>
+          </div>
+          <Link href="/case-studies">Case studies</Link>
+          <Link href="/about">About us</Link>
+          <a href="#faq">FAQs</a>
+        </nav>
+        <a className="plan" href="/growth-plan">
+          90-Day Growth Plan <Arrow />
+        </a>
+      </header>
+      <section className="contact-hero" id="contact">
+        <div className="contact-rings" aria-hidden="true">
+          <i />
+          <i />
+        </div>
+        <div className="contact-wrap contact-grid">
+          <div className="contact-intro">
+            <Image
+              className="contact-art"
+              src="/brand/contact-letter.svg"
+              width={190}
+              height={164}
+              alt=""
+              unoptimized
+            />
             <h1>
-              Stop Guessing.
+              What’s slowing
               <br />
-              Start Scaling.
+              <span>you down?</span>
             </h1>
-          </Reveal>
-          <Reveal priority>
-            <p className="mt-6 text-sm font-medium uppercase tracking-widest text-text-muted">
-              Contact Us
+            <p>
+              Tell us where you’re losing customers or spending too much time.
+              We’ll suggest what to fix first and why.
             </p>
-            <p className="mx-auto mt-2 max-w-md text-text-muted">
-              Fill the form below and we&rsquo;ll respond promptly.
-            </p>
-          </Reveal>
+            <a className="direct-email" href="mailto:avi@exchangefour.com">
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2.5" y="5" width="19" height="14" rx="3" />
+                <path d="m3.5 7 8.5 6 8.5-6" />
+              </svg>
+              avi@exchangefour.com <Arrow />
+            </a>
+          </div>
+          <div className="enquiry-card" id="message">
+            <noscript>
+              Please enable JavaScript to use the form, or email{" "}
+              <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>.
+              <style>{".enquiry-card form{display:none}"}</style>
+            </noscript>
+            <ContactForm contactPage />
+          </div>
         </div>
       </section>
-
-      {/* Form */}
-      <section className="border-t border-line/20 px-6 py-20 md:px-10 md:py-28">
-        <div className="mx-auto grid max-w-6xl gap-16 md:grid-cols-2">
-          <Reveal priority>
-            <p className="mb-3 text-sm font-medium uppercase tracking-widest text-text-muted">
-              Send us a message now
-            </p>
-            <h2 className="max-w-md">
-              Serious growth demands serious conversations.
+      <section id="faq" aria-labelledby="contact-faq-heading">
+        <div className="contact-wrap contact-grid">
+          <Reveal>
+            <h2 id="contact-faq-heading">
+              Before you
+              <br />
+              <span>get in touch.</span>
             </h2>
-            <p className="mt-6 max-w-sm text-text-muted">
-              We start with a focused discovery session to assess what&rsquo;s
-              working, what&rsquo;s broken, and what to build next.
-            </p>
-            <p className="mt-6 max-w-sm text-text-muted">
-              Would rather not use a form? Write to{" "}
-              <a
-                href="mailto:avi@exchangefour.com"
-                className="underline underline-offset-4 transition-opacity hover:opacity-70"
-              >
-                avi@exchangefour.com
-              </a>{" "}
-              instead — it reaches the same people.
-            </p>
           </Reveal>
-          <Reveal priority>
-            <ContactFormLazy />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* What to include */}
-      <section className="border-t border-line/20 px-6 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <p className="mb-3 text-sm font-medium uppercase tracking-widest text-text-muted">
-              Before you write
-            </p>
-            <h2 className="max-w-xl">What to put in your message.</h2>
-            <p className="mt-6 max-w-2xl text-text-muted">
-              There is one open field on the form, and what goes in it decides
-              how useful the first reply is. Three things help most.
-            </p>
-          </Reveal>
-          <dl className="mt-12 grid gap-10 md:grid-cols-3">
-            {WHAT_TO_INCLUDE.map((item, i) => (
-              <Reveal key={item.title} delay={i * 0.1}>
-                <dt className="font-[family-name:var(--font-heading)] text-[1.375rem] leading-[1.25] font-medium">
-                  {item.title}
-                </dt>
-                <dd className="mt-3 text-text-muted">{item.body}</dd>
-              </Reveal>
+          <div className="contact-answers">
+            {questions.map(({ q, a, link, second }) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+                {link && (
+                  <a href={link.href}>
+                    {link.label} <Arrow />
+                  </a>
+                )}
+                {second && (
+                  <a href={second.href}>
+                    {second.label} <Arrow />
+                  </a>
+                )}
+              </details>
             ))}
-          </dl>
+          </div>
         </div>
       </section>
-
-      {/* How engagements start */}
-      <section className="border-t border-line/20 px-6 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <p className="mb-3 text-sm font-medium uppercase tracking-widest text-text-muted">
-              After you get in touch
-            </p>
-            <h2 className="max-w-xl">How engagements start.</h2>
-          </Reveal>
-          <ol className="mt-12 grid gap-10 md:grid-cols-2">
-            {/* Reveal goes inside the <li>, not around it. An <ol> may only
-                contain <li> children, and wrapping each one in Reveal's div put
-                a <div> between them — axe reported it as list/listitem
-                violations, and a screen reader stops announcing the item count
-                and position. */}
-            {PROCESS_STEPS.map((step, i) => (
-              <li key={step.number} className="list-none">
-                <Reveal delay={i * 0.05}>
-                  <p className="text-sm tracking-[0.16em] uppercase text-accent">
-                    {step.number}
-                  </p>
-                  <h3 className="mt-2 font-[family-name:var(--font-heading)] text-[1.375rem] leading-[1.25] font-medium">
-                    {step.title}
-                  </h3>
-                  <p className="mt-3 max-w-[34rem] text-text-muted">
-                    {step.description}
-                  </p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-          <Reveal>
-            <p className="mt-12">
-              <Link
-                href="/about"
-                className="underline underline-offset-4 transition-opacity hover:opacity-70"
-              >
-                More on how we work
-              </Link>
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="border-t border-line/20 px-6 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <p className="mb-3 text-sm font-medium uppercase tracking-widest text-text-muted">
-              Common questions
-            </p>
-            <h2 className="max-w-xl">Asked before the first call.</h2>
-          </Reveal>
-          <dl className="mt-12 grid gap-10 md:grid-cols-2">
-            {FAQ.map((item, i) => {
-              const FaqLink = item.link?.href === "/services" ? "a" : Link;
-              return (
-                <Reveal key={item.q} delay={(i % 2) * 0.05}>
-                  <dt className="font-[family-name:var(--font-heading)] text-[1.375rem] leading-[1.25] font-medium">
-                    {item.q}
-                  </dt>
-                  <dd className="mt-3 max-w-[34rem] text-text-muted">
-                    {item.a}
-                    {item.link && (
-                      <>
-                        {" "}
-                        <FaqLink
-                          href={item.link.href}
-                          className="underline underline-offset-4 transition-opacity hover:opacity-70"
-                        >
-                          {item.link.label}
-                        </FaqLink>
-                        .
-                      </>
-                    )}
-                  </dd>
-                </Reveal>
-              );
-            })}
-          </dl>
-        </div>
-      </section>
-
-      {/* Built from the same FAQ array as the markup above, so the two cannot
-          disagree. Note that FAQ rich results were restricted to government and
-          health sites in 2023, so this is here to describe the page to machines
-          rather than to win a snippet. */}
+      <div className="contact-end">
+        <nav className="contact-wrap" aria-label="Footer">
+          <Logo />
+          {SERVICE_LINKS.map((item) => (
+            <a href={item.href} key={item.href}>
+              {item.label}
+            </a>
+          ))}
+          <Link href="/case-studies">Case studies</Link>
+          <Link href="/blog">Insights</Link>
+          <a href="#contact">Back to top ↑</a>
+        </nav>
+        <Footer />
+      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          /* The payload is a local const, never user input, but `<` is escaped
-             regardless so a stray "</script>" in future copy can never break
-             out of the tag. */
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: FAQ.map((item) => ({
+            mainEntity: questions.map(({ q, a }) => ({
               "@type": "Question",
-              name: item.q,
-              acceptedAnswer: { "@type": "Answer", text: item.a },
+              name: q,
+              acceptedAnswer: { "@type": "Answer", text: a },
             })),
           }).replace(/</g, "\\u003c"),
         }}
       />
-
-      <Footer />
-    </>
+    </div>
   );
 }

@@ -4,35 +4,36 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useId, useState } from "react";
-import emailjs from "@emailjs/browser";
-import {
-  EMAILJS_PUBLIC_KEY,
-  EMAILJS_SERVICE_ID,
-  EMAILJS_TEMPLATE_ID,
-  isEmailJsConfigured,
-} from "@/lib/emailjs";
 import { captureFirstTouch, readAttribution } from "@/lib/attribution";
 import FormField from "@/components/FormField";
 
-/**
- * Field names are `yourname` / `youremail` / `field` / `checkbox` to match the
- * previous site exactly. Those are the variable names its EmailJS template
- * resolves, because the old page used `sendForm`, which derives params from the
- * input `name` attributes. Renaming them would deliver emails with blank values.
- *
- * maxlength mirrors the original markup (256 / 256 / 5000).
- */
 const schema = z.object({
-  yourname: z.string().trim().min(1, "This field is required.").max(256),
+  yourname: z.string().trim().min(1, "Enter your name.").max(256),
   youremail: z
     .string()
     .trim()
     .min(1, "This field is required.")
     .email("Please enter a valid email.")
     .max(256),
-  field: z.string().trim().min(1, "This field is required.").max(5000),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .refine(
+      (value) =>
+        !value ||
+        (/^\+?[\d ().-]*$/.test(value) &&
+          /^\d{7,15}$/.test(value.replace(/\D/g, ""))),
+      "Enter a phone number with 7 to 15 digits.",
+    )
+    .optional(),
+  field: z
+    .string()
+    .trim()
+    .min(1, "Tell us what you’d like help with.")
+    .max(5000),
   checkbox: z.literal(true, {
-    error: "This field is required.",
+    error: "Please agree to the privacy policy to continue.",
   }),
   // Honeypot. Hidden from real users so it must stay empty. Only stops bots
   // that execute JS and fill every field, but it costs nothing.
@@ -41,7 +42,13 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-export default function ContactForm({ compact = false }: { compact?: boolean }) {
+export default function ContactForm({
+  compact = false,
+  contactPage = false,
+}: {
+  compact?: boolean;
+  contactPage?: boolean;
+}) {
   /* The form renders twice on some pages (inline and in the footer CTA), so ids
      have to be unique per instance or the labels would point at the wrong
      inputs — `useId` is what makes htmlFor safe here. */
@@ -68,109 +75,67 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
     resolver: zodResolver(schema),
   });
 
-  /**
-   * Writes the enquiry to our server first, which records it in the CRM.
-   *
-   * Returns whether it succeeded rather than throwing: this is the durable half
-   * of the submission, but a failure here must not stop the notification going
-   * out. Losing the CRM record is bad; losing the enquiry entirely is worse.
-   */
-  async function record(data: FormData): Promise<boolean> {
+  async function onSubmit(data: FormData) {
+    setErrorMessage(null);
+    setStatus("idle");
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
+        signal: AbortSignal.timeout(60_000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.yourname,
           email: data.youremail,
+          phone: data.phone || undefined,
           message: data.field,
-          consent: true,
+          company: data.company,
+          consent: data.checkbox,
           attribution: readAttribution(),
         }),
       });
-      if (!res.ok) console.error("Contact capture failed:", res.status);
-      return res.ok;
-    } catch (error) {
-      console.error("Contact capture error:", error);
-      return false;
-    }
-  }
-
-  async function onSubmit(data: FormData) {
-    setErrorMessage(null);
-
-    const recorded = await record(data);
-
-    if (!isEmailJsConfigured()) {
-      /* No notifier configured. If the enquiry is in the CRM it is not lost, so
-         say so rather than telling someone their message vanished. */
-      if (recorded) {
-        setStatus("success");
-        reset();
-        return;
+      if (response.status === 429) {
+        setErrorMessage(
+          "Too many attempts. Try again in 10 minutes or email us directly.",
+        );
+      } else if (response.status === 400) {
+        setErrorMessage("Check your details and try again.");
+      } else if (response.ok) {
+        const result = await response.json();
+        if (result.ok === true && result.recorded === true) {
+          setStatus("success");
+          reset();
+          return;
+        }
       }
-      setErrorMessage("The form is not configured. Please email us directly.");
-      setStatus("error");
-      return;
+    } catch {
+      // Keep the draft intact if the connection drops or the response is incomplete.
     }
-
-    try {
-      /* `send` rather than `sendForm`: it takes the validated, trimmed values
-         instead of re-reading the DOM, needs no ref, and keeps the honeypot out
-         of the payload. The keys are exactly the params `sendForm` would have
-         produced, so the existing template is unaffected. */
-      await emailjs.send(
-        EMAILJS_SERVICE_ID!,
-        EMAILJS_TEMPLATE_ID!,
-        {
-          yourname: data.yourname,
-          youremail: data.youremail,
-          field: data.field,
-          checkbox: "Yes",
-        },
-        {
-          publicKey: EMAILJS_PUBLIC_KEY!,
-          // There is no server in this path, so these are the only limits
-          // available: refuse headless browsers, and throttle repeat sends
-          // from the same visitor.
-          blockHeadless: true,
-          limitRate: { throttle: 60_000 },
-        },
-      );
-
-      setStatus("success");
-      reset();
-    } catch (error) {
-      // EmailJS rejects with { status, text }. Surface nothing from it beyond a
-      // generic line — it can echo account detail — but keep the real reason in
-      // the console for debugging.
-      console.error("EmailJS error:", error);
-
-      /* The notification failed, but if the enquiry reached the CRM a human
-         will still see it. Only both paths failing is a real failure, and only
-         then is it honest to ask someone to try again. */
-      if (recorded) {
-        setStatus("success");
-        reset();
-        return;
-      }
-
-      setErrorMessage(
-        "Could not send your message. Please try again or email us directly.",
-      );
-      setStatus("error");
-    }
+    setStatus("error");
   }
 
   if (status === "success") {
     return (
-      // The form is replaced rather than added to, so without a live region a
-      // screen reader gets no announcement that anything happened.
-      <div className="max-w-md py-8" role="status" aria-live="polite">
-        <h3 className="mb-2 text-2xl font-medium">Thank you</h3>
+      <div
+        className="enquiry-success max-w-md py-8"
+        role="status"
+        aria-live="polite"
+      >
+        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+          <circle cx="27" cy="27" r="26" fill="#e5f2fc" />
+          <path
+            d="m16 28 7 7 15-16"
+            stroke="#2e6195"
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+        <h3 className="mt-5 mb-2 text-2xl font-medium">
+          Thanks for getting in touch.
+        </h3>
         <p className="text-text-muted">
-          Your form was submitted successfully. We will get back to you as soon
-          as possible.
+          Your message is with the Exchange Four team. We’ll read it and get
+          back to you.
         </p>
       </div>
     );
@@ -181,12 +146,20 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       className="w-full max-w-md"
     >
-      <div className={compact ? "space-y-4" : "space-y-6"}>
-        <div aria-hidden="true" className="absolute left-[-9999px] w-px overflow-hidden">
+      <div
+        className={
+          contactPage ? "enquiry-fields" : compact ? "space-y-4" : "space-y-6"
+        }
+      >
+        <div
+          aria-hidden="true"
+          className="absolute left-[-9999px] w-px overflow-hidden"
+        >
           <input
             {...register("company")}
             type="text"
@@ -196,13 +169,13 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
         </div>
 
         <FormField
-          label="Name"
+          label={contactPage ? "Your name" : "Name"}
           id={id("yourname")}
           errorId={errorId("yourname")}
           error={errors.yourname?.message}
           registration={register("yourname")}
           className={inputClass}
-          placeholder="Name"
+          placeholder={contactPage ? "Full name" : "Name"}
           maxLength={256}
           autoComplete="name"
         />
@@ -214,44 +187,78 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
           error={errors.youremail?.message}
           registration={register("youremail")}
           className={inputClass}
-          placeholder="Email"
+          placeholder={contactPage ? "you@company.com" : "Email"}
           maxLength={256}
           type="email"
           autoComplete="email"
         />
 
+        {contactPage && (
+          <FormField
+            label="Phone"
+            optional="optional, for a call"
+            id={id("phone")}
+            errorId={errorId("phone")}
+            error={errors.phone?.message}
+            registration={register("phone")}
+            className={inputClass}
+            placeholder="Include your country code"
+            maxLength={32}
+            type="tel"
+            autoComplete="tel"
+          />
+        )}
+
         <FormField
-          label="Message"
+          label={contactPage ? "What would you like help with?" : "Message"}
           id={id("field")}
           errorId={errorId("field")}
           error={errors.field?.message}
           registration={register("field")}
           className={inputClass}
-          placeholder="Message"
+          placeholder={
+            contactPage
+              ? "For example, we get enquiries at night and lose them before we can reply."
+              : "Message"
+          }
           maxLength={5000}
-          rows={compact ? 3 : 4}
+          rows={compact || contactPage ? 3 : 4}
         />
 
         <div>
-          <label htmlFor={id("checkbox")} className="flex items-start gap-3 text-sm">
+          <label
+            htmlFor={id("checkbox")}
+            className="flex items-start gap-3 text-sm"
+          >
             <input
               {...register("checkbox")}
               id={id("checkbox")}
               type="checkbox"
               aria-required="true"
               aria-invalid={errors.checkbox ? true : undefined}
-              aria-describedby={errors.checkbox ? errorId("checkbox") : undefined}
+              aria-describedby={
+                errors.checkbox ? errorId("checkbox") : undefined
+              }
               className="mt-1 h-4 w-4 shrink-0 accent-current"
             />
             <span>
-              You agree to our{" "}
-              <a href="/legals/privacy-policy" className="underline underline-offset-2">
+              I agree to the{" "}
+              <a
+                href="/legals/privacy-policy"
+                target="_blank"
+                rel="noopener"
+                className="underline underline-offset-2"
+              >
                 privacy policy.
               </a>
             </span>
           </label>
           {errors.checkbox && (
-            <p id={errorId("checkbox")} role="alert" className="mt-1 text-xs text-error">
+            <p
+              id={errorId("checkbox")}
+              role="alert"
+              className="mt-1 text-xs text-error"
+            >
               {errors.checkbox.message}
             </p>
           )}
@@ -259,7 +266,11 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
 
         {status === "error" && (
           <p role="alert" className="text-sm text-error">
-            {errorMessage ?? "Something went wrong while submitting the form."}
+            {errorMessage ??
+              "We couldn’t confirm delivery. Your message is still here. Try again or email us."}{" "}
+            <a className="underline" href="mailto:avi@exchangefour.com">
+              avi@exchangefour.com
+            </a>
           </p>
         )}
 
@@ -267,15 +278,28 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          /* bg-text, not bg-current. `currentColor` for background-color
-             resolves against this element's OWN color, and `text-bg` sets that
-             color to the page background — so the two together painted a
-             171x52 button in background-on-background at a 1:1 contrast ratio.
-             It was there, focusable and clickable, just completely invisible:
-             the only way to send the form was to press Enter in a field. */
           className="group relative mt-2 inline-block overflow-hidden bg-text px-10 py-4 text-sm font-medium tracking-wide text-bg transition-opacity disabled:opacity-60"
         >
-          {isSubmitting ? "Please wait..." : "Send Message"}
+          {isSubmitting
+            ? "Sending…"
+            : status === "error"
+              ? "Try again"
+              : "Send message"}
+          {contactPage && (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M7 5h12v12" />
+            </svg>
+          )}
         </button>
       </div>
     </form>

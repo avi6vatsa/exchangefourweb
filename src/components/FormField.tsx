@@ -13,6 +13,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
  */
 export default function FormField({
   label,
+  optional,
   id,
   errorId,
   error,
@@ -25,6 +26,7 @@ export default function FormField({
   rows,
 }: {
   label: string;
+  optional?: string;
   id: string;
   errorId: string;
   error?: string;
@@ -32,7 +34,7 @@ export default function FormField({
   className: string;
   placeholder: string;
   maxLength: number;
-  type?: "text" | "email";
+  type?: "text" | "email" | "tel";
   autoComplete?: string;
   rows?: number;
 }) {
@@ -41,7 +43,7 @@ export default function FormField({
     id,
     placeholder,
     maxLength,
-    "aria-required": true,
+    "aria-required": !optional,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? errorId : undefined,
   } as const;
@@ -50,12 +52,23 @@ export default function FormField({
     <div>
       <label htmlFor={id} className="sr-only">
         {label}
+        {optional && <span> ({optional})</span>}
       </label>
 
       {rows === undefined ? (
-        <input {...shared} type={type} autoComplete={autoComplete} className={className} />
+        <input
+          {...shared}
+          type={type}
+          autoComplete={autoComplete}
+          className={className}
+        />
       ) : (
-        <textarea {...shared} rows={rows} className={`${className} resize-none`} />
+        <textarea
+          data-lenis-prevent=""
+          {...shared}
+          rows={rows}
+          className={`${className} resize-none`}
+        />
       )}
 
       {error && (

@@ -1,20 +1,7 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Attribution } from "@/lib/attribution";
 
-/**
- * Server-side enquiry notification over SMTP.
- *
- * Runs alongside the EmailJS send that still happens in the browser, so an
- * enquiry currently produces two notifications. That is deliberate while SMTP is
- * being proven: either path is switched off by removing its own variables, and
- * until then neither depends on the other working.
- *
- * The reason for having this at all is control. EmailJS holds the destination
- * address, the domain allowlist and the delivery log on an account set up for
- * the previous site, which nobody here has been confirmed to have access to.
- * This path is ours.
- */
-
+// Internal SMTP notification. GHL is the system of record for enquiries.
 const CONNECT_TIMEOUT_MS = 10_000;
 
 type MailConfig = {

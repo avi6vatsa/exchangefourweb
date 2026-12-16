@@ -8,8 +8,8 @@ import type { Attribution } from "@/lib/attribution";
  * opportunities write access — it must never reach the browser, which is why
  * none of these variables carry the NEXT_PUBLIC_ prefix.
  *
- * Two records get written per enquiry: the contact (the person, deduplicated by
- * email) and an opportunity (the card in the New Enquiry stage). Contact alone
+ * Each enquiry needs a contact, a note with the message, and an open opportunity
+ * (the card in the New Enquiry stage for new leads). Contact alone
  * would leave website leads sitting in a list of thousands with nothing marking
  * them as work to be done.
  */
@@ -30,6 +30,7 @@ export type Enquiry = {
   name: string;
   email: string;
   message: string;
+  phone?: string;
   attribution: Attribution | null;
 };
 
@@ -70,8 +71,8 @@ async function call<T>(
   });
 
   if (!res.ok) {
-    const detail = (await res.text()).slice(0, 300);
-    throw new Error(`GHL ${init.method} ${path} → ${res.status}: ${detail}`);
+    // CRM errors and request paths can contain contact information.
+    throw new Error(`GHL ${init.method} failed (${res.status})`);
   }
   return (await res.json()) as T;
 }
@@ -100,7 +101,8 @@ function customFields(attribution: Attribution | null) {
 function sourceLabel(attribution: Attribution | null): string {
   if (!attribution) return "Website form";
   const { utmSource, utmMedium, referrer } = attribution;
-  if (utmSource) return `Website form · ${utmSource}${utmMedium ? `/${utmMedium}` : ""}`;
+  if (utmSource)
+    return `Website form · ${utmSource}${utmMedium ? `/${utmMedium}` : ""}`;
   if (referrer) {
     try {
       return `Website form · ${new URL(referrer).host}`;
@@ -111,26 +113,25 @@ function sourceLabel(attribution: Attribution | null): string {
   return "Website form · direct";
 }
 
-async function upsertContact(config: Config, enquiry: Enquiry): Promise<string> {
-  const { firstName, lastName } = splitName(enquiry.name);
-  const body = {
-    locationId: config.locationId,
-    email: enquiry.email,
-    firstName,
-    lastName,
-    source: sourceLabel(enquiry.attribution),
-    tags: ["website-lead"],
-    customFields: customFields(enquiry.attribution),
-  };
-
-  const result = await call<{ contact?: { id?: string } }>(config, "/contacts/upsert", {
-    method: "POST",
-    body,
-  });
-
-  const id = result.contact?.id;
-  if (!id) throw new Error("GHL upsert returned no contact id");
-  return id;
+// Match by email alone. A callback number may belong to someone else in the CRM.
+type Contact = {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  website?: string;
+  source?: string;
+};
+async function contactByEmail(config: Config, email: string) {
+  const result = await call<{ contact?: Contact; new?: boolean }>(
+    config,
+    "/contacts/upsert",
+    {
+      method: "POST",
+      body: { locationId: config.locationId, email },
+    },
+  );
+  if (!result.contact?.id) throw Error("Contact unavailable");
+  return { config, record: result.contact, created: result.new };
 }
 
 /**
@@ -162,50 +163,64 @@ function seenRecently(contactId: string): boolean {
  * Whether this person already has a live card on this board.
  *
  * Without this, someone who fills the form twice gets two cards and two people
- * chasing them. On a failure to check we return false and accept a possible
- * duplicate — a duplicate card is recoverable, a dropped lead is not.
+ * chasing them. If lookup fails, keep the saved note and let a retry finish routing.
  */
-async function hasOpenOpportunity(config: Config, contactId: string): Promise<boolean> {
+async function hasOpenOpportunity(
+  config: Config,
+  contactId: string,
+): Promise<boolean> {
   const query =
     `?location_id=${encodeURIComponent(config.locationId)}` +
     `&contact_id=${encodeURIComponent(contactId)}` +
     `&pipeline_id=${encodeURIComponent(config.pipelineId)}&status=open&limit=1`;
 
-  try {
-    const result = await call<{ opportunities?: unknown[] }>(
-      config,
-      `/opportunities/search${query}`,
-      { method: "GET" },
-    );
-    return (result.opportunities ?? []).length > 0;
-  } catch {
-    return false;
-  }
+  const result = await call<{ opportunities?: unknown[] }>(
+    config,
+    `/opportunities/search${query}`,
+    { method: "GET" },
+  );
+  if (!Array.isArray(result.opportunities))
+    throw Error("Pipeline lookup unavailable");
+  return result.opportunities.length > 0;
 }
 
-async function createOpportunity(config: Config, contactId: string, name: string): Promise<void> {
-  await call(config, "/opportunities/", {
-    method: "POST",
-    body: {
-      pipelineId: config.pipelineId,
-      pipelineStageId: config.stageId,
-      locationId: config.locationId,
-      contactId,
-      name: `Website enquiry — ${name}`,
-      status: "open",
+async function createOpportunity(
+  config: Config,
+  contactId: string,
+  name: string,
+): Promise<void> {
+  const result = await call<{ opportunity?: { id: string } }>(
+    config,
+    "/opportunities/",
+    {
+      method: "POST",
+      body: {
+        pipelineId: config.pipelineId,
+        pipelineStageId: config.stageId,
+        locationId: config.locationId,
+        contactId,
+        name: `Website enquiry — ${name}`,
+        status: "open",
+      },
     },
-  });
+  );
+  if (!result.opportunity?.id) throw Error("Missing opportunity confirmation");
 }
 
 /** The enquiry text itself goes on a note; it is prose, not a field value. */
-async function addNote(config: Config, contactId: string, body: string): Promise<void> {
-  await call(config, `/contacts/${contactId}/notes`, { method: "POST", body: { body } });
+async function addNote(config: Config, contactId: string, body: string) {
+  return call<{ note?: { id?: string } }>(
+    config,
+    `/contacts/${contactId}/notes`,
+    { method: "POST", body: { body } },
+  );
 }
 
-function noteBody(enquiry: Enquiry, repeat: boolean): string {
+function noteBody(enquiry: Enquiry): string {
   const a = enquiry.attribution;
   const lines = [
-    repeat ? "Repeat website enquiry (existing card left in place)" : "Website enquiry",
+    `Website enquiry from ${enquiry.name}`,
+    ...(enquiry.phone ? [`Callback requested: ${enquiry.phone}`] : []),
     "",
     enquiry.message,
     "",
@@ -220,42 +235,98 @@ function noteBody(enquiry: Enquiry, repeat: boolean): string {
 
 export type CaptureResult = { contactId: string; opportunityCreated: boolean };
 
-/**
- * Records an enquiry. Throws if the contact cannot be written — that is the one
- * step whose failure means the lead was not captured at all.
- */
+// Keep only short-lived hashes and timestamps. Retrying a partial write (e.g.
+// pipeline temporarily offline) should not append the same note a second time.
+const savedNotes = new Map<string, number>();
+const contactWrites = new Map<string, Promise<CaptureResult>>();
+
 export async function captureEnquiry(
   config: Config,
   enquiry: Enquiry,
 ): Promise<CaptureResult> {
-  const contactId = await upsertContact(config, enquiry);
+  const key = createHash("sha256")
+    .update(config.locationId + ":" + enquiry.email.toLowerCase())
+    .digest("hex");
+  const previous = contactWrites.get(key);
+  const write = async () => {
+    if (previous) await previous.catch(() => undefined);
+    const { record, created } = await contactByEmail(config, enquiry.email);
+    const contactId = record.id;
+    const hash = createHash("sha256")
+      .update(
+        JSON.stringify([
+          contactId,
+          enquiry.name,
+          enquiry.phone,
+          enquiry.message,
+        ]),
+      )
+      .digest("hex");
+    for (const [key, expires] of savedNotes)
+      if (expires <= Date.now()) savedNotes.delete(key);
+    if (!savedNotes.has(hash)) {
+      const result = await addNote(config, contactId, noteBody(enquiry));
+      if (!result.note?.id) throw Error("Missing enquiry note confirmation");
+      savedNotes.set(hash, Date.now() + RECENT_WINDOW_MS);
+    }
 
-  const repeat = seenRecently(contactId) || (await hasOpenOpportunity(config, contactId));
-  if (!repeat) {
-    await createOpportunity(config, contactId, enquiry.name);
-    recentlyCarded.set(contactId, Date.now());
-  }
+    // Existing contacts keep their name, source, phone and first-touch data.
+    // Store a submitted callback number on the note, never as SMS consent.
+    const fields = {
+      ...(!record.firstName && !record.lastName ? splitName(enquiry.name) : {}),
+      ...(created || !record.source
+        ? {
+            source: sourceLabel(enquiry.attribution),
+            customFields: customFields(enquiry.attribution),
+          }
+        : {}),
+    };
+    if (Object.keys(fields).length) {
+      const profile = await call<{ success?: boolean }>(
+        config,
+        `/contacts/${contactId}`,
+        { method: "PUT", body: fields },
+      );
+      if (profile.success === false) throw Error("Profile update rejected");
+    }
 
-  // The note is the least important write, so its failure must not discard a
-  // lead that is already safely in the CRM.
+    const repeat =
+      seenRecently(contactId) || (await hasOpenOpportunity(config, contactId));
+    if (!repeat) {
+      await createOpportunity(config, contactId, enquiry.name);
+      recentlyCarded.set(contactId, Date.now());
+    }
+
+    // Tag after saving the enquiry so workflows have the details when triggered.
+    const tagged = await call<{ success?: boolean; tags?: string[] }>(
+      config,
+      `/contacts/${contactId}/tags`,
+      {
+        method: "POST",
+        body: { tags: ["website-lead"] },
+      },
+    );
+    if (
+      tagged.success === false ||
+      !(tagged.success || tagged.tags?.includes("website-lead"))
+    ) {
+      throw Error("Website tag not confirmed");
+    }
+    return { contactId, opportunityCreated: !repeat };
+  };
+  const pending = write();
+  contactWrites.set(key, pending);
   try {
-    await addNote(config, contactId, noteBody(enquiry, repeat));
-  } catch (error) {
-    console.error("GHL note failed (contact and opportunity were written)", error);
+    return await pending;
+  } finally {
+    if (contactWrites.get(key) === pending) contactWrites.delete(key);
   }
-
-  return { contactId, opportunityCreated: !repeat };
 }
 
-// Use the same email upsert for both stages. Never replace tags, source or existing profile fields.
 async function growthContact(email: string) {
   const config = getGhlConfig();
   if (!config) throw Error("CRM not configured");
-  const result = await call<{contact?: {id: string; firstName?: string; lastName?: string; website?: string}; new?: boolean}>(config, "/contacts/upsert", {
-    method: "POST", body: {locationId: config.locationId, email},
-  });
-  if (!result.contact?.id) throw Error("Contact unavailable");
-  return {config, record: result.contact, created: result.new};
+  return contactByEmail(config, email);
 }
 
 type GrowthLead = {contact:string;website:string;email:string};
