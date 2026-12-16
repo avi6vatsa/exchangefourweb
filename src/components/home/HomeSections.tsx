@@ -1923,7 +1923,7 @@ export function HomeDetails() {
             </button>
             <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>
             <Link prefetch={false} href="/about">About us</Link>
-            <Link prefetch={false} href="/services">Services</Link>
+            <a href="/services">Services</a>
             <Link prefetch={false} href="/case-studies">Case studies</Link>
             <Link prefetch={false} href="/blog">Insights</Link>
             <button data-go="top">Back to top ↑</button>

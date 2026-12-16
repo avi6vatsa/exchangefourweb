@@ -18,15 +18,6 @@ const NAV_LINKS = [
 
 const MENU_LINKS = [...NAV_LINKS, { href: "/contact", label: "Contact us" }];
 
-/**
- * Routes whose bundle reaches GSAP: the homepage for its scroll timelines,
- * /services for the rotating diagram. They share one 111KB chunk, so a prefetch
- * of either downloads it. Keep this in step with what actually imports
- * lib/gsap.ts — if a third route starts animating, add it here or that chunk
- * quietly returns to every page.
- */
-const GSAP_ROUTES = new Set(["/", "/services"]);
-
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -188,14 +179,9 @@ export default function Navbar() {
               {link.href === "/services" ? (
                 <details className="service-branch">
                   <summary>Services</summary>
-                  <Link
-                    href="/services"
-                    prefetch={false}
-                    aria-current={pathname === "/services" ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                  >
+                  <a href="/services" onClick={() => setOpen(false)}>
                     All services
-                  </Link>
+                  </a>
                   {/* Standalone service documents require a full navigation. */}
                   {SERVICE_LINKS.map((service) => (
                     <a key={service.href} href={service.href} onClick={() => setOpen(false)}>
@@ -206,15 +192,8 @@ export default function Navbar() {
               ) : (
                 <Link
                   href={link.href}
-                  /* This panel stays mounted (hidden, not unmounted), so its
-                     links are in the viewport geometrically and prefetch on every
-                     page. Both GSAP routes share one 111KB chunk, so prefetching
-                     either pulled it site-wide — after load, so it never cost
-                     LCP, but it is bytes nobody on that page executes and
-                     Lighthouse counts them as unused JavaScript. Suppressing only
-                     "/" was not enough: the Services link fetched the same
-                     chunk. */
-                  prefetch={GSAP_ROUTES.has(link.href) ? false : undefined}
+                  /* Keep the hidden menu from prefetching the homepage animation bundle. */
+                  prefetch={link.href === "/" ? false : undefined}
                   onClick={() => {
                     setOpen(false);
                     if (pathname === "/" && link.href === "/") {

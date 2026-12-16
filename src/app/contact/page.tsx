@@ -210,28 +210,31 @@ export default function ContactPage() {
             <h2 className="max-w-xl">Asked before the first call.</h2>
           </Reveal>
           <dl className="mt-12 grid gap-10 md:grid-cols-2">
-            {FAQ.map((item, i) => (
-              <Reveal key={item.q} delay={(i % 2) * 0.05}>
-                <dt className="font-[family-name:var(--font-heading)] text-[1.375rem] leading-[1.25] font-medium">
-                  {item.q}
-                </dt>
-                <dd className="mt-3 max-w-[34rem] text-text-muted">
-                  {item.a}
-                  {item.link && (
-                    <>
-                      {" "}
-                      <Link
-                        href={item.link.href}
-                        className="underline underline-offset-4 transition-opacity hover:opacity-70"
-                      >
-                        {item.link.label}
-                      </Link>
-                      .
-                    </>
-                  )}
-                </dd>
-              </Reveal>
-            ))}
+            {FAQ.map((item, i) => {
+              const FaqLink = item.link?.href === "/services" ? "a" : Link;
+              return (
+                <Reveal key={item.q} delay={(i % 2) * 0.05}>
+                  <dt className="font-[family-name:var(--font-heading)] text-[1.375rem] leading-[1.25] font-medium">
+                    {item.q}
+                  </dt>
+                  <dd className="mt-3 max-w-[34rem] text-text-muted">
+                    {item.a}
+                    {item.link && (
+                      <>
+                        {" "}
+                        <FaqLink
+                          href={item.link.href}
+                          className="underline underline-offset-4 transition-opacity hover:opacity-70"
+                        >
+                          {item.link.label}
+                        </FaqLink>
+                        .
+                      </>
+                    )}
+                  </dd>
+                </Reveal>
+              );
+            })}
           </dl>
         </div>
       </section>

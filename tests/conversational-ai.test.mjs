@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
 const paths = ["/ai-marketing", "/ai-automation", "/conversational-ai"];
 
 test("all service documents are traced, indexable in production and in the sitemap", () => {
-  for (const path of paths) {
+  for (const path of [...paths, "/services"]) {
     assert.ok(read("src/app/sitemap.ts").includes('"' + path + '"'), path);
     assert.ok(read("next.config.ts").includes('"./src/app' + path + '/page.html"'), path);
     const route = read("src/app" + path + "/route.ts");
@@ -53,7 +53,7 @@ test("the shared Services list works in the burger, desktop dropdown and overvie
     SERVICE_LINKS.map(({ href }) => href),
     paths,
   );
-  for (const path of paths) {
+  for (const path of [...paths, "/services"]) {
     const html = read("src/app" + path + "/page.html").replaceAll(
       "@@serviceLinks@@",
       serviceLinksHtml(path),
@@ -63,14 +63,15 @@ test("the shared Services list works in the burger, desktop dropdown and overvie
       html.match(/<details class="service-branch">[\s\S]*?<\/details>/)?.[0],
     ]) {
       assert.ok(region, path);
-      for (const link of [...paths, "/services"])
+      const overview = path === "/services" ? "#results" : "/services";
+      for (const link of [...paths, overview])
         assert.equal(region.split('href="' + link + '"').length, 2, link);
-      assert.ok(region.includes('href="' + path + '" aria-current="page"'));
+      const current = path === "/services" ? overview : path;
+      assert.ok(region.includes('href="' + current + '" aria-current="page"'));
       assert.equal(region.match(/aria-current="page"/g)?.length, 1);
     }
     assert.ok(read("src/app" + path + "/route.ts").includes("serviceLinksHtml("));
   }
   assert.match(read("src/components/Navbar.tsx"), /<summary>Services<\/summary>/);
   assert.match(read("src/components/home/HomeSections.tsx"), /popoverTarget="service-dropdown"/);
-  assert.match(read("src/app/services/page.tsx"), /SERVICE_LINKS.map/);
 });
