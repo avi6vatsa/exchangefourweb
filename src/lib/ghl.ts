@@ -270,6 +270,23 @@ async function ensureGrowthProfile(lead: GrowthLead) {
   }
   return {config,record};
 }
+const startedTag = "Growth Plan Started";
+const completedTag = "Growth Plan Completed";
+
+// Use the additive endpoint. The follow-up audience is Started without Completed.
+async function tagGrowthContact(config: Config, id: string, completed: boolean) {
+  const tags = completed ? [startedTag, completedTag] : [startedTag];
+  const result = await call<{ success?: boolean; tags?: string[] }>(
+    config,
+    "/contacts/" + id + "/tags",
+    { method: "POST", body: { tags } },
+  );
+  if (result.success === false) throw Error("Growth Plan tagging failed");
+  // Only report our two stage flags. Never log other CRM tags or contact details.
+  const returned = new Set((result.tags ?? []).map(tag => tag.toLowerCase()));
+  console.info("Growth Plan tags accepted", completed ? "complete" : "start", "started="+returned.has(startedTag.toLowerCase()),"completed="+returned.has(completedTag.toLowerCase()));
+}
+
 export async function saveGrowthLead(lead:GrowthLead){
   const {config,record}=await ensureGrowthProfile(lead);
   const website="https://"+lead.website;
@@ -280,11 +297,13 @@ export async function saveGrowthLead(lead:GrowthLead){
     "Website: "+website,
     "Contact details only. A submitted brief appears as a separate note."
   ].join("\n"));
+  await tagGrowthContact(config,record.id,false);
   return record.id;
 }
 
 export async function saveGrowthBrief(lead:GrowthLead,text:string){
   const {config,record} = await ensureGrowthProfile(lead);
   await addNote(config,record.id,text);
+  await tagGrowthContact(config,record.id,true);
   return record.id;
 }
