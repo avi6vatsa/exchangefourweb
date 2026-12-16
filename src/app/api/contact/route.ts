@@ -126,7 +126,7 @@ export async function POST(request: Request) {
     attribution: parsed.data.attribution ?? null,
   };
 
-  // SMTP also serves as an internal recovery copy during a CRM outage.
+  // Email also serves as an internal recovery copy during a CRM outage.
   // The browser may only confirm delivery after GHL accepts the enquiry.
   const ghlConfig = getGhlConfig();
   const mailConfig = getMailConfig();
@@ -143,12 +143,10 @@ export async function POST(request: Request) {
           () => false,
         )
       : false,
-    mailConfig
-      ? sendEnquiryNotification(mailConfig, notification).then(
-          () => true,
-          () => false,
-        )
-      : false,
+    sendEnquiryNotification(mailConfig, notification).then(
+      () => true,
+      () => false,
+    ),
   ]);
 
   if (!notified) console.warn("Contact notification unavailable");

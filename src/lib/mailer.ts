@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Attribution } from "@/lib/attribution";
 
-// Internal SMTP notification. GHL is the system of record for enquiries.
+// Internal email notification. GHL is the system of record for enquiries.
 const CONNECT_TIMEOUT_MS = 10_000;
 
 type MailConfig = {
@@ -57,10 +58,18 @@ function getTransporter(config: MailConfig): Transporter {
  * that one layer.
  */
 function headerSafe(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim().slice(0, 200);
+  return value
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .slice(0, 200);
 }
 
-function body(name: string, email: string, message: string, a: Attribution | null): string {
+function body(
+  name: string,
+  email: string,
+  message: string,
+  a: Attribution | null,
+): string {
   const lines = [
     "New enquiry from the website contact form.",
     "",
@@ -74,11 +83,15 @@ function body(name: string, email: string, message: string, a: Attribution | nul
   ];
 
   if (!a) {
-    lines.push("Source: not recorded (no attribution stored in this visitor's browser)");
+    lines.push(
+      "Source: not recorded (no attribution stored in this visitor's browser)",
+    );
     return lines.join("\n");
   }
 
-  lines.push(`Source:      ${a.utmSource ?? "direct"}${a.utmMedium ? ` / ${a.utmMedium}` : ""}`);
+  lines.push(
+    `Source:      ${a.utmSource ?? "direct"}${a.utmMedium ? ` / ${a.utmMedium}` : ""}`,
+  );
   if (a.utmCampaign) lines.push(`Campaign:    ${a.utmCampaign}`);
   if (a.landingPage) lines.push(`Landed on:   ${a.landingPage}`);
   if (a.referrer) lines.push(`Referrer:    ${a.referrer}`);
@@ -101,19 +114,43 @@ export type Notification = {
  * that renders unexpectedly in whichever client opens it.
  */
 export async function sendEnquiryNotification(
-  config: MailConfig,
+  config: MailConfig | null,
   notification: Notification,
 ): Promise<void> {
+  const to = config?.to || process.env.CONTACT_NOTIFY_TO;
+  if (!to) throw Error("Missing internal notification recipient");
   const name = headerSafe(notification.name);
-
-  await getTransporter(config).sendMail({
-    from: `"Exchange Four website" <${config.user}>`,
-    to: config.to,
-    // Replying goes to the person who wrote in, not to the sending mailbox.
-    replyTo: `"${name}" <${notification.email}>`,
-    subject: `New website enquiry — ${name}`,
-    text: body(name, notification.email, notification.message, notification.attribution),
+  const subject = `New website enquiry — ${name}`;
+  const text = body(
+    name,
+    notification.email,
+    notification.message,
+    notification.attribution,
+  );
+  // Retrying the same enquiry after a partial CRM write should not email twice.
+  const bucket = Math.floor(Date.now() / 600_000);
+  const reference = createHash("sha256")
+    .update(JSON.stringify([to, subject, text, bucket]))
+    .digest("hex");
+  if (
+    await deliverViaHttps(
+      to,
+      notification.email,
+      subject,
+      text,
+      "contact-" + reference,
+    )
+  )
+    return;
+  if (!config) throw Error("Missing mail transport");
+  const info = await getTransporter(config).sendMail({
+    from: { name: "Exchange Four website", address: config.user },
+    to,
+    replyTo: { name, address: notification.email },
+    subject,
+    text,
   });
+  if (!info.accepted?.length) throw Error("Message not accepted");
 }
 
 /** Proves the credentials and the connection without sending anything. */
@@ -121,9 +158,37 @@ export async function verifyMailer(config: MailConfig): Promise<void> {
   await getTransporter(config).verify();
 }
 
-export async function notifyGrowthBrief(email: string, text: string, reference: string) {
+export async function notifyGrowthBrief(
+  email: string,
+  text: string,
+  reference: string,
+) {
   const to = "avi@exchangefour.com";
   const subject = "Growth Plan brief · " + reference;
+  if (await deliverViaHttps(to, email, subject, text, "growth-" + reference))
+    return;
+  const config = getMailConfig();
+  if (!config) throw Error("Missing mail transport");
+  const info = await getTransporter(config).sendMail({
+    messageId: "<growth-" + reference + "@exchangefour.com>",
+    from: { name: "Exchange Four", address: config.user },
+    to,
+    subject,
+    replyTo: email,
+    text,
+  });
+  if (!info.accepted?.length) throw Error("Message not accepted");
+}
+
+// Use the same verified sender for both forms. SMTP remains available when the
+// provider is missing or rejects a message. The destination is server-owned.
+async function deliverViaHttps(
+  to: string,
+  email: string,
+  subject: string,
+  text: string,
+  keyId: string,
+) {
   const from = process.env.GROWTH_EMAIL_FROM;
   const key = process.env.RESEND_API_KEY;
   if (from && key) {
@@ -133,24 +198,29 @@ export async function notifyGrowthBrief(email: string, text: string, reference: 
         headers: {
           Authorization: "Bearer " + key,
           "Content-Type": "application/json",
-          "Idempotency-Key": "growth-" + reference,
+          "Idempotency-Key": keyId,
         },
-        body: JSON.stringify({ from, to: [to], subject, reply_to: email, text }),
+        body: JSON.stringify({
+          from,
+          to: [to],
+          subject,
+          reply_to: email,
+          text,
+        }),
         signal: AbortSignal.timeout(12000),
       });
-      if (response.ok) return;
+      if (response.ok) return true;
       const reason = await response.json().catch(() => null);
-      console.warn("Growth Plan mail provider rejected send", response.status, String(reason?.name).replace(/[^a-z_]/gi, "").slice(0,45));
+      console.warn(
+        "Internal mail provider rejected send",
+        response.status,
+        String(reason?.name)
+          .replace(/[^a-z_]/gi, "")
+          .slice(0, 45),
+      );
     } catch {
-      console.warn("Growth Plan mail provider unavailable");
+      console.warn("Internal mail provider unavailable");
     }
   }
-  const config = getMailConfig();
-  if (!config) throw Error("Missing mail transport");
-  const info = await getTransporter(config).sendMail({
-    messageId: "<growth-" + reference + "@exchangefour.com>",
-    from: { name: "Exchange Four", address: config.user },
-    to, subject, replyTo: email, text,
-  });
-  if (!info.accepted?.length) throw Error("Message not accepted");
+  return false;
 }
