@@ -220,9 +220,9 @@ Those answers are the foundation of **every marketing and sales decision you mak
 
 Share your website and contact details. Tell us what you want to sell, where you want customers and what you want to achieve in 90 days. We’ll research the rest.
 
-**02 · Hear from Exchange Four.**
+**02 · Schedule your consultation.**
 
-We’ll review your answers and email you to arrange payment and your one-hour consultation. The full plan and consultation cost $497 together.
+After you submit your brief, we’ll show you how to schedule your hour with Avi. We’ll email you about payment. The full plan and consultation cost $497 together.
 
 **03 · Put the plan to work.**
 
@@ -270,7 +270,7 @@ You pay $497 once. The hour is yours to work through the plan, question the evid
 
 **When am I charged?**
 
-Submitting your brief costs nothing. We’ll email you to arrange the one-time $497 payment and consultation before we start the research. There’s no second fee to open the report or attend the consultation.
+Submitting your brief costs nothing. We’ll email you to arrange the one-time $497 payment before we start the research. There’s no second fee to open the report or attend the consultation.
 
 ---
 

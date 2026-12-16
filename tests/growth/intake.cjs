@@ -70,6 +70,14 @@ const { chromium } = require("playwright"),
         await p.locator("#thanks").innerText(),
         /no payment|haven’t been charged/i,
       );
+      const booking = p.locator("#thanks a[target='_blank']");
+      if (process.env.GROWTH_PLAN_BOOKING_URL) {
+        assert(await booking.isVisible());
+        assert.equal(await booking.getAttribute("href"), process.env.GROWTH_PLAN_BOOKING_URL);
+        assert.equal(await booking.getAttribute("rel"), "noopener noreferrer");
+      } else {
+        assert.equal(await booking.count(), 0);
+      }
       assert.equal(calls, 2);
       assert.equal(await p.locator("[data-pay],[data-slot]").count(), 0);
       assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));

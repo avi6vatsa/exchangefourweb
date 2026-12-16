@@ -175,7 +175,7 @@ function screen() {
       "</div>"
     : "";
   const note = review
-    ? 'We’ll use your answers and public research to prepare your Growth Plan. We’ll email you to arrange payment and your consultation. You won’t be charged today. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>'
+    ? 'We’ll use your answers and public research to prepare your Growth Plan. You’ll get scheduling instructions next and payment details by email. You won’t be charged today. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>'
     : step === 1
       ? "We’ll research your buyers and competitors. Please leave out private customer details."
       : 'Growth Plan + one-hour consultation · $497 once. When you continue, we’ll save your details so we can follow up about your plan. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>';
@@ -303,6 +303,4 @@ if (location.pathname.endsWith("/thank-you")) {
   document.body.classList.add("booking-page");
   $("#thanks").hidden = false;
   $("nav a").href = "/growth-plan";
-  $("#thanks").innerHTML =
-    '<div class="booking"><small>✓ &nbsp; GROWTH PLAN REQUEST RECEIVED</small><h1>Thank you.</h1><p>We’ll review your answers and email you to arrange your $497 Growth Plan and one-hour consultation.</p><p>No payment has been taken. You haven’t booked a time yet.</p><p>Questions? <a href="mailto:avi@exchangefour.com">Email Avi</a>.</p><br><a href="/growth-plan" class="cta">Back to the Growth Plan</a></div>';
 }
