@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { serviceLinksHtml } from "../src/lib/serviceLinks.ts";
+
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 test("AI Automation is discoverable and ships its standalone page with the production build", () => {
   assert.ok(read("src/app/sitemap.ts").includes('"/ai-automation"'));
   assert.ok(read("next.config.ts").includes('"./src/app/ai-automation/page.html"'));
-  assert.ok(read("src/app/ai-marketing/page.html").includes('href="/ai-automation"'));
+  assert.ok(read("src/app/ai-marketing/page.html").replaceAll("@@serviceLinks@@", serviceLinksHtml("/ai-marketing")).includes('href="/ai-automation"'));
   const route = read("src/app/ai-automation/route.ts");
   assert.ok(route.includes('new URL("/ai-automation", SITE_URL)'));
   for (const marker of ["ALLOW_INDEXING", "X-Robots-Tag", "GA_MEASUREMENT_ID", "text/html"]) {

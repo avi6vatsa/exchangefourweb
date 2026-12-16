@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SERVICE_LINKS } from "@/lib/serviceLinks";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/Button";
 import Footer from "@/components/Footer";
@@ -54,6 +55,17 @@ export default function ServicesPage() {
             </p>
           </Reveal>
 
+          <nav aria-label="AI services" className="mt-10 grid gap-6 md:grid-cols-3">
+            {SERVICE_LINKS.map(({ href, label, description }) => (
+              <a key={href} href={href} className="group border-t border-line/20 py-4">
+                <span className="flex items-center justify-between text-xl font-medium">
+                  {label}
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+                <span className="mt-2 block text-text-muted">{description}</span>
+              </a>
+            ))}
+          </nav>
           <div className="mt-16">
             <RotatingDiagram />
           </div>

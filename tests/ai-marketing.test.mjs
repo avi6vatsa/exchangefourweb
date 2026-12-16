@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("AI Marketing is a full document reachable from navigation and the sitemap", () => {
   assert.match(read("src/app/sitemap.ts"), /"\/ai-marketing"/);
   const navbar = read("src/components/Navbar.tsx");
-  assert.match(navbar, /link\.href === "\/ai-marketing" \|\| link\.href === "\/ai-automation" \? \(\s*<a\s+href=\{link\.href\}/);
+  assert.match(navbar, /SERVICE_LINKS\.map[\s\S]*?<a [^>]*href=\{service\.href\}/);
   const route = read("src/app/ai-marketing/route.ts");
   assert.match(route, /ALLOW_INDEXING/);
   assert.match(route, /X-Robots-Tag/);

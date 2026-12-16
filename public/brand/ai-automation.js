@@ -617,6 +617,9 @@
     scrollAt = scrollY;
   }
   document.addEventListener("focusin", (event) => {
+    if (!event.target.closest(".service-trigger, #service-dropdown")) {
+      $("#service-dropdown")?.hidePopover?.();
+    }
     if (!scene || !event.target.matches(":focus-visible")) return;
     const { campaign: c, wheel: w, pre } = scene;
     if (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { SERVICE_LINKS } from "@/lib/serviceLinks";
 import { HOME_SHORTCUTS } from "@/lib/homeNavigation";
 
 // Pinned sections stay under .contents so GSAP can move nodes into pin spacers
@@ -18,10 +19,31 @@ export default function HomeSections() {
             unoptimized
           />
         </button>
-        <nav aria-label="On this page">
-          {HOME_SHORTCUTS.map(({ id, label }) => (
-            <button key={id} data-go={id}>{label}</button>
-          ))}
+        <nav aria-label="Services and page sections">
+          {HOME_SHORTCUTS.map(({ id, label }) =>
+            id === "services" ? (
+              <div key={id}>
+                <button className="service-trigger" type="button" popoverTarget="service-dropdown">
+                  {label}
+                </button>
+                <div id="service-dropdown" popover="auto" data-lenis-prevent="">
+                  {SERVICE_LINKS.map((service) => (
+                    <a key={service.href} href={service.href}>
+                      {service.label}<span>{service.description}</span>
+                    </a>
+                  ))}
+                  <div className="service-actions">
+                    <a href="/services" className="service-overview">All services</a>
+                    <button type="button" data-go={id} popoverTarget="service-dropdown" popoverTargetAction="hide">
+                      Services demo ↓
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <button key={id} data-go={id}>{label}</button>
+            ),
+          )}
         </nav>
         <div>
           <a

@@ -12,6 +12,7 @@ const STATIC_ROUTES = [
   "/services",
   "/ai-marketing",
   "/ai-automation",
+  "/conversational-ai",
   "/contact",
   "/seo-audit",
   "/growth-plan",

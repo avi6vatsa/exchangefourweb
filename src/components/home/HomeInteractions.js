@@ -122,6 +122,12 @@ function initialize(root) {
   let industry = 0,
     step = 0;
   all("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+  const serviceDropdown = $("#service-dropdown");
+  document.addEventListener("focusin", (event) => {
+    if (!event.target.closest(".service-trigger, #service-dropdown")) {
+      serviceDropdown?.hidePopover?.();
+    }
+  }, { signal });
   function draw() {
     const s = examples[industry];
     all("[data-field]").forEach((n) => (n.textContent = s[n.dataset.field]));

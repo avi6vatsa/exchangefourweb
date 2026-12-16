@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { serviceLinksHtml } from "@/lib/serviceLinks";
 import { ALLOW_INDEXING, GA_MEASUREMENT_ID, SITE_URL } from "@/lib/site";
 
 // Serve a standalone document so the global smooth-scroll and page transition
@@ -24,6 +25,7 @@ gtag('config','${id}');
 
 export function GET() {
   const page = html
+    .replaceAll("@@serviceLinks@@", serviceLinksHtml("/ai-marketing"))
     .replaceAll("@@canonical@@", canonical)
     .replace("@@analytics@@", analytics(GA_MEASUREMENT_ID));
   return new Response(page, {

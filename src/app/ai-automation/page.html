@@ -16,6 +16,7 @@
 <link rel="preload" href="/brand/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/brand/ai-marketing.css">
 <link rel="stylesheet" href="/brand/ai-automation.css">
+<link rel="stylesheet" href="/brand/service-navigation.css">
 <noscript><style>.theatre,.wheelgrid,.pathway,#openMenu,.try-example{display:none}noscript p{margin-top:1.5rem}</style></noscript>
 @@analytics@@
 <script defer src="/brand/ai-automation.js"></script>
@@ -36,10 +37,15 @@
 </defs></svg>
 <header><button id="openMenu" aria-label="Open menu" aria-haspopup="dialog"><i></i><i></i></button>
 <a class="logo" href="/" aria-label="Exchange Four home"><img width="880" height="272" alt="Exchange Four" src="/brand/exchange-four.svg"></a>
-<nav aria-label="On this page"><a href="#campaign">How it works</a><a href="#services">Workflows</a><a href="#results">Our process</a><a href="#faq">FAQs</a></nav>
+<nav aria-label="Services and page sections">
+<button type="button" class="service-trigger" popovertarget="service-dropdown">Services</button>
+<div id="service-dropdown" popover="auto">@@serviceLinks@@<a class="service-overview" href="/services">All services</a></div>
+<a href="#campaign">How it works</a><a href="#services">Workflows</a><a href="#results">Our process</a><a href="#faq">FAQs</a></nav>
 <a href="/contact" class="btn black">Request a call <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a></header>
 <dialog id="menu" aria-label="Website menu"><div class="menubox"><div><small>Exchange Four</small><button aria-label="Close menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
-<nav><a href="/">Home</a><a href="/about">About us</a><a href="/services">Services</a><a href="/ai-marketing">AI Marketing</a><a href="/ai-automation" aria-current="page">AI Automation</a><a href="/case-studies">Case studies</a><a href="/blog">Insights</a><a href="/contact">Contact us</a></nav>
+<nav aria-label="Primary"><a href="/">Home</a><a href="/about">About us</a>
+<details class="service-branch"><summary>Services</summary><a href="/services">All services</a>@@serviceLinks@@</details>
+<a href="/case-studies">Case studies</a><a href="/blog">Insights</a><a href="/contact">Contact us</a></nav>
 <small>On this page</small><a href="#campaign">How it works</a><a href="#services">Workflows</a><a href="#results">Our process</a><a href="#faq">FAQs</a></div></dialog>
 <main>
 <div class="opening"><section id="hero">

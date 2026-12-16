@@ -974,7 +974,7 @@ body:has(#exchange-home) .menu_panel :focus-visible {
   body:has(#exchange-home) .menu_panel nav[aria-label="Primary"] {
     gap: 8px;
   }
-  body:has(#exchange-home) .menu_link_wrapper a {
+  body:has(#exchange-home) .menu_link_wrapper > a {
     display: block;
     font-size: clamp(26px, 4svh, 36px);
     line-height: 1.35;

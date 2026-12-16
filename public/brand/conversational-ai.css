@@ -1,0 +1,451 @@
+/* The shared service layout, process diagrams and wheel load first. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.thread {
+  --inset: 18px;
+  --y: 12px;
+  font-size: 15px;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+}
+.thread .sheethead {
+  padding: 14px var(--inset);
+  gap: 9px;
+  white-space: nowrap;
+}
+.thread .sheethead b,
+.stamp b,
+.bikelink b {
+  font-weight: 620;
+}
+.thread .sheethead span,
+.stamp span {
+  display: grid;
+  place-items: center;
+  height: 2.1em;
+  width: 2.1em;
+  border-radius: 50%;
+  background: var(--fade);
+}
+.thread .sheethead span svg,
+.thread .stamp span .icon {
+  width: 1.3em;
+  height: 1.3em;
+  color: white;
+}
+.thread .sheethead > svg {
+  width: 1.38em;
+  height: 1.38em;
+}
+.thread .sheethead small {
+  font-size: 0.65em;
+  letter-spacing: 0.07em;
+}
+.conversation,
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--y);
+  padding: var(--inset);
+}
+.say {
+  padding: 0.7em 0.96em;
+  max-width: 88%;
+  border-radius: 1.24em;
+  text-align: left;
+  text-wrap: pretty;
+}
+.buyer {
+  align-self: flex-start;
+  background: #eef3f8;
+  border-bottom-left-radius: 0.3em;
+  color: #172238;
+}
+.agent {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #346fa9, #225589);
+  color: white;
+  border-bottom-right-radius: 0.3em;
+}
+.conversation > * {
+  animation: say 0.37s var(--ease) backwards;
+}
+.conversation > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.conversation > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.conversation > :nth-child(4) {
+  animation-delay: 0.28s;
+}
+.conversation > :nth-child(5) {
+  animation-delay: 0.34s;
+}
+@keyframes say {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+.bikes,
+.picks {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.bikes > div,
+.bikelink {
+  background: linear-gradient(#eef6ff, #fafcff);
+  border: 1px solid var(--line);
+  border-radius: 0.83em;
+}
+.bikes > div {
+  width: 50%;
+  text-align: center;
+  font-size: 0.92em;
+  padding: 0.4em 0 0.6em;
+  font-weight: 600;
+}
+.bikes b {
+  font-weight: 540;
+  color: var(--blue);
+  margin-left: 0.2em;
+}
+.velo {
+  width: auto;
+  display: block;
+  height: 5.8em;
+  margin: 0 auto 0.32em;
+}
+.bikelink,
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.48em 1em;
+}
+.bikelink .velo {
+  height: 3.7em;
+  margin: 0;
+}
+.bikelink > div div,
+.stamp > div div {
+  color: var(--sub);
+  font-size: 0.88em;
+  margin-top: 0.12em;
+}
+.bikelink .icon,
+.conversation button .icon {
+  width: 1.02em;
+  height: 1.02em;
+  vertical-align: -0.14em;
+}
+.thread button {
+  color: var(--blue);
+  font-weight: 610;
+  font-size: 0.93em;
+  letter-spacing: -0.018em;
+  min-height: 2.63em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.47em;
+  transition: background-color 0.2s;
+}
+.thread .picks button {
+  border-radius: 3em;
+  background: #f5faff;
+  border: 1px solid #bcd5ed;
+  padding: 0.78em 0.25em;
+  flex: 1;
+  white-space: nowrap;
+}
+.thread .picks button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.thread .picks button:hover:not([aria-pressed="true"]) {
+  background: #e5f1fc;
+}
+.conversation > button {
+  align-self: center;
+  margin: -0.3em 0 -0.57em;
+}
+.conversation > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.later {
+  font-size: 0.82em;
+  text-align: center;
+  color: var(--sub);
+  padding: 0.4em 0;
+}
+.stamp {
+  font-size: 0.98em;
+  gap: 0.77em;
+  padding: 0.4em 0.5em;
+}
+.stamp span {
+  width: 2.23em;
+  height: 2.23em;
+}
+.receipt {
+  border-top: 1px dashed #c4d8ec;
+  padding-top: 0.6em;
+}
+.exchange {
+  --y: 0.6em;
+  font-size: clamp(15px, 1.18vw, 19px);
+  line-height: 1.4;
+  padding: 0;
+  margin: 0 0 1.2em;
+}
+.exchange .say {
+  max-width: 91%;
+}
+#work .slidein .say {
+  animation: say 0.38s var(--ease) backwards;
+}
+#work .slidein .agent {
+  animation-delay: 0.09s;
+}
+#work > div p {
+  color: var(--sub);
+}
+@media (max-width: 1040px), (max-height: 761px) {
+  .thread {
+    --inset: 14px;
+    --y: 9px;
+    font-size: 14px;
+  }
+  .thread .sheethead {
+    font-size: 14px;
+  }
+  .exchange {
+    font-size: 15px;
+  }
+  .velo {
+    height: 5.2em;
+  }
+}
+@media (min-width: 851px) and (max-height: 670px) {
+  .motion .thread {
+    font-size: 13px;
+    --inset: 10px;
+    --y: 7px;
+  }
+  .motion .exchange {
+    font-size: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .thread {
+    --y: 9px;
+    --inset: 13px;
+    font-size: 14px;
+  }
+  .thread .sheethead {
+    font-size: 13px;
+  }
+  .exchange {
+    font-size: 14px;
+    margin-bottom: 0.82em;
+  }
+  .exchange .say {
+    padding: 0.59em 0.9em;
+  }
+  .thread .say {
+    padding: 0.65em 0.89em;
+  }
+  .thread .velo {
+    height: 4.9em;
+  }
+  .thread .bikelink .velo {
+    height: 3.3em;
+  }
+  .thread .picks button {
+    padding: 0.65em 0.1em;
+  }
+  .thread .sheethead small {
+    letter-spacing: 0.04em;
+  }
+}
+@media (max-width: 650px) {
+  .thread .sheethead {
+    padding: 10px 12px;
+  }
+  .schema {
+    width: min(80%, 258px);
+  }
+  .thread {
+    font-size: 13.75px;
+  }
+  .thread .say {
+    max-width: 92%;
+  }
+  .thread .sheethead {
+    gap: 7px;
+  }
+  .thread .sheethead small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 850px) and (max-height: 805px) {
+  .motion .thread {
+    --inset: 10px;
+    --y: 7px;
+    font-size: 13px;
+  }
+  .thread .sheethead span {
+    height: 1.9em;
+    width: 1.9em;
+  }
+  .motion .exchange {
+    font-size: 13.5px;
+    line-height: 1.32;
+    --y: 0.43em;
+    margin-bottom: 0.62em;
+  }
+  .motion .exchange .say {
+    padding: 0.48em 0.82em;
+  }
+  .motion .thread .say {
+    padding: 0.53em 0.86em;
+  }
+  .motion .thread .velo {
+    height: 4.55em;
+  }
+  .motion .thread .bikelink .velo {
+    height: 3.1em;
+  }
+  .motion .receipt {
+    padding-top: 0.3em;
+  }
+}
+@media (max-width: 360px) {
+  .thread .sheethead {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .thread .sheethead small {
+    font-size: 8px;
+  }
+  .thread {
+    font-size: 12.75px;
+    --inset: 10px;
+    --y: 8px;
+  }
+  .motion .controls .skip {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .thread .bikelink {
+    gap: 0.65em;
+  }
+  .motion .exchange {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schema i:before {
+    display: none;
+  }
+  .conversation > *,
+  #work .slidein .say {
+    animation: none !important;
+  }
+}
+
+.conversation > button,
+.conversation > .picks {
+  animation-name: uncover;
+}
+.thread .bikelink > div div {
+  white-space: nowrap;
+}
+@media (max-width: 850px) and (max-height: 710px) {
+  .motion .thread {
+    --inset: 9px;
+    --y: 6px;
+  }
+  .motion .thread .stamp {
+    padding: 0.28em 0.5em;
+  }
+  .motion .thread .sheethead {
+    padding: 6px 10px;
+  }
+  .motion .thread .conversation > button {
+    font-size: 12px;
+  }
+  .motion .thread .say {
+    padding: 0.52em 0.81em;
+    line-height: 1.32;
+  }
+  .motion .thread .bikelink {
+    padding: 0.36em 0.6em;
+  }
+  .motion .thread .bikelink .velo {
+    height: 2.78em;
+  }
+  .motion .thread .picks button {
+    padding: 0.5em 0.1em;
+  }
+}
+@media (max-width: 360px) and (max-height: 650px) {
+  .motion .thread .bikelink {
+    gap: 0.6em;
+  }
+  .motion .thread {
+    font-size: 12.5px;
+  }
+  .motion .thread .stamp {
+    padding: 0 0.2em;
+  }
+  .motion .thread .conversation > button {
+    min-height: 2.5em;
+  }
+  .motion .thread .receipt {
+    padding-top: 0.43em;
+  }
+}
+
+.motion #nextStep:hover {
+  transform: none;
+}
+
+.thread button:focus-visible {
+  outline: 2px solid #3272b0;
+  outline-offset: 1px;
+}
+.conversation > button:focus-visible {
+  outline-offset: -2px;
+  padding-inline: 0.6em;
+}
+.thread .picks button[aria-pressed="true"]:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+@media (min-width: 851px) and (max-width: 1180px) {
+  .footlinks {
+    gap: 16px 21px;
+    font-size: 14px;
+  }
+  .footlinks .logo {
+    margin-right: 0;
+  }
+  .footlinks a:nth-child(2) {
+    flex-basis: calc(100% - 214px);
+    text-align: right;
+    margin-left: auto;
+  }
+}

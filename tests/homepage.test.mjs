@@ -99,7 +99,9 @@ test("the original site menu stays available alongside the homepage shortcuts", 
   assert.doesNotMatch(style, /:where\(body:has\(#exchange-home\)\) \.block\b/);
   assert.doesNotMatch(sections, /id="menu"/);
   const routes = [...navbar.matchAll(/\{ href: "([^"]+)", label:/g)].map((m) => m[1]);
-  assert.deepEqual(routes, ["/", "/about", "/services", "/ai-marketing", "/ai-automation", "/case-studies", "/blog", "/contact"]);
+  assert.deepEqual(routes, ["/", "/about", "/services", "/case-studies", "/blog", "/contact"]);
+  assert.ok(navbar.includes("SERVICE_LINKS.map"));
+  assert.match(navbar, /<details className="service-branch">[\s\S]*?<summary>Services<\/summary>[\s\S]*?href="\/services"/);
   assert.ok(navbar.includes("HOME_SHORTCUTS.map"));
   assert.ok(navbar.includes("mailto:avi@exchangefour.com"));
 });

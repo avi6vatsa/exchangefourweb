@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SERVICE_LINKS } from "@/lib/serviceLinks";
 import { getLenis, HOME_SHORTCUTS, scrollToHomeSection } from "@/lib/homeNavigation";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -9,8 +10,6 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
   { href: "/services", label: "Services" },
-  { href: "/ai-marketing", label: "AI Marketing" },
-  { href: "/ai-automation", label: "AI Automation" },
   { href: "/case-studies", label: "Case studies" },
   // Not in the reference site's nav — added so the new content section is
   // reachable at all. Remove this line if you want strict nav parity.
@@ -66,13 +65,17 @@ export default function Navbar() {
     const focusable = () => {
       const inPanel = panelRef.current
         ? Array.from(
-            panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
-          )
+            panelRef.current.querySelectorAll<HTMLElement>("a[href], summary, button:not([disabled])"),
+          ).filter((el) => !el.closest("details:not([open])") || el.matches("summary"))
         : [];
       return buttonRef.current ? [buttonRef.current, ...inPanel] : inPanel;
     };
 
-    if (panelRef.current) panelRef.current.scrollTop = 0;
+    if (panelRef.current) {
+      panelRef.current.scrollTop = 0;
+      const services = panelRef.current.querySelector("details");
+      if (services) services.open = false;
+    }
     focusable()[1]?.focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent) {
@@ -182,42 +185,51 @@ export default function Navbar() {
               className="menu_link_wrapper"
               style={{ "--menu-index": i } as React.CSSProperties}
             >
-              {/* The standalone service documents need full browser navigation. */}
-              {link.href === "/ai-marketing" || link.href === "/ai-automation" ? (
-                <a
+              {link.href === "/services" ? (
+                <details className="service-branch">
+                  <summary>Services</summary>
+                  <Link
+                    href="/services"
+                    prefetch={false}
+                    aria-current={pathname === "/services" ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    All services
+                  </Link>
+                  {/* Standalone service documents require a full navigation. */}
+                  {SERVICE_LINKS.map((service) => (
+                    <a key={service.href} href={service.href} onClick={() => setOpen(false)}>
+                      {service.label}
+                    </a>
+                  ))}
+                </details>
+              ) : (
+                <Link
                   href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="text-4xl font-medium text-text-muted-on-dark transition-colors hover:text-white"
+                  /* This panel stays mounted (hidden, not unmounted), so its
+                     links are in the viewport geometrically and prefetch on every
+                     page. Both GSAP routes share one 111KB chunk, so prefetching
+                     either pulled it site-wide — after load, so it never cost
+                     LCP, but it is bytes nobody on that page executes and
+                     Lighthouse counts them as unused JavaScript. Suppressing only
+                     "/" was not enough: the Services link fetched the same
+                     chunk. */
+                  prefetch={GSAP_ROUTES.has(link.href) ? false : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    if (pathname === "/" && link.href === "/") {
+                      scrollToHomeSection("top");
+                    }
+                  }}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className={`text-4xl font-medium transition-colors ${
+                    pathname === link.href
+                      ? "text-white"
+                      : "text-text-muted-on-dark hover:text-white"
+                  }`}
                 >
                   {link.label}
-                </a>
-              ) : (
-              <Link
-                href={link.href}
-                /* This panel stays mounted (hidden, not unmounted), so its
-                   links are in the viewport geometrically and prefetch on every
-                   page. Both GSAP routes share one 111KB chunk, so prefetching
-                   either pulled it site-wide — after load, so it never cost
-                   LCP, but it is bytes nobody on that page executes and
-                   Lighthouse counts them as unused JavaScript. Suppressing only
-                   "/" was not enough: the Services link fetched the same
-                   chunk. */
-                prefetch={GSAP_ROUTES.has(link.href) ? false : undefined}
-                onClick={() => {
-                  setOpen(false);
-                  if (pathname === "/" && link.href === "/") {
-                    scrollToHomeSection("top");
-                  }
-                }}
-                aria-current={pathname === link.href ? "page" : undefined}
-                className={`text-4xl font-medium transition-colors ${
-                  pathname === link.href
-                    ? "text-white"
-                    : "text-text-muted-on-dark hover:text-white"
-                }`}
-              >
-                {link.label}
-              </Link>
+                </Link>
               )}
             </div>
           ))}

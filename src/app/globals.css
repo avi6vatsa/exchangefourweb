@@ -2,6 +2,7 @@
 @import "./circle.css";
 @import "./prose.css";
 @import "./cases.css";
+@import "../../public/brand/service-navigation.css";
 
 :root {
   --color-bg: #f0e7e9;
