@@ -43,7 +43,8 @@ function harness({
           ...(existing && {
             firstName: "Original",
             lastName: "Client",
-            source: "Referral",
+            source: existing === "blank" ? "" : "Referral",
+            customFields: [{ id: "campaign", value: "prior" }],
             tags: ["VIP"],
             phone: "+447700900121",
           }),
@@ -198,4 +199,64 @@ test("Consent, malformed phones, honeypot and rate limits prevent writes", async
     assert.equal((await h.send({ ...lead, message: String(n) })).status, 200);
   assert.equal((await h.send()).status, 429);
   assert.equal(h.mail.length, 5);
+});
+
+test("Missing source does not imply a returning contact has no first-touch fields", async () => {
+  const h = harness({ existing: "blank" });
+  assert.equal((await h.send()).ok, true);
+  assert.ok(
+    h.calls("/contacts/id1").every(({ body }) => !("customFields" in body)),
+  );
+  assert.ok(
+    h.calls("/contacts/id1/notes")[0].body.body.includes("Campaign: test"),
+  );
+});
+
+test("Identical messages from two different campaigns preserve both enquiries", async () => {
+  const h = harness({ existing: true });
+  await h.send();
+  await h.send({
+    ...lead,
+    attribution: { ...lead.attribution, utmCampaign: "another" },
+  });
+  assert.equal(h.calls("/contacts/id1/notes").length, 2);
+});
+test("Direct Services referrals keep their UTM fields without retaining unrelated parameters", () => {
+  const store = new Map();
+  const window = {
+    location: new URL("https://www.exchangefour.com/contact"),
+    localStorage: {
+      getItem: (key) => store.get(key),
+      setItem: (key, val) => store.set(key, val),
+    },
+  };
+  const document = {
+    referrer:
+      "https://www.exchangefour.com/services?utm_source=ads&utm_campaign=demo&private=omit",
+  };
+  const out = {};
+  const code = ts.transpileModule(
+    fs.readFileSync("src/lib/attribution.ts", "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    },
+  ).outputText;
+  new Function("exports", "window", "document", code)(out, window, document);
+  out.captureFirstTouch();
+  const first = out.readAttribution();
+  assert.equal(first.utmSource, "ads");
+  assert.equal(first.utmCampaign, "demo");
+  assert.equal(first.landingPage, "/services");
+  assert.ok(!JSON.stringify(first).includes("private"));
+  window.location = new URL(
+    "https://www.exchangefour.com/contact?utm_source=other",
+  );
+  out.captureFirstTouch();
+  assert.deepEqual(out.readAttribution(), first);
+  store.clear();
+  out.captureFirstTouch();
+  assert.equal(out.readAttribution().utmSource, "other");
 });

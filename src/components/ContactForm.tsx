@@ -80,7 +80,7 @@ export default function ContactForm({
     setStatus("idle");
     try {
       const response = await fetch("/api/contact", {
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout?.(65_000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -147,6 +147,7 @@ export default function ContactForm({
   return (
     <form
       method="post"
+      aria-label="Contact Exchange Four"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       className="w-full max-w-md"
@@ -195,8 +196,8 @@ export default function ContactForm({
 
         {contactPage && (
           <FormField
-            label="Phone"
-            optional="optional, for a call"
+            label="Callback number"
+            optional="optional"
             id={id("phone")}
             errorId={errorId("phone")}
             error={errors.phone?.message}

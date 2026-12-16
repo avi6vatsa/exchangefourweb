@@ -39,7 +39,10 @@ function externalReferrer(): string | undefined {
   const raw = document.referrer;
   if (!raw) return undefined;
   try {
-    return new URL(raw).host === window.location.host ? undefined : clean(raw);
+    const url = new URL(raw);
+    return url.host === window.location.host
+      ? undefined
+      : clean(url.origin + url.pathname);
   } catch {
     return undefined;
   }
@@ -67,12 +70,39 @@ export function captureFirstTouch(): void {
   if (typeof window === "undefined") return;
   if (readStored()) return;
 
-  const params = new URLSearchParams(window.location.search);
+  // Standalone Services pages navigate to Contact with a full document load.
+  // Carry their campaign across this handoff without storing arbitrary URL
+  // parameters or adding tracking code to pages that have no contact form.
+  let landing = new URL(window.location.href);
+  const hasCampaign = (url: URL) =>
+    ["utm_source", "utm_medium", "utm_campaign"].some((key) =>
+      url.searchParams.has(key),
+    );
+  if (document.referrer && !hasCampaign(landing)) {
+    try {
+      const from = new URL(document.referrer);
+      if (
+        from.origin === landing.origin &&
+        [
+          "/",
+          "/services",
+          "/ai-marketing",
+          "/ai-automation",
+          "/conversational-ai",
+        ].includes(from.pathname)
+      ) {
+        landing = from;
+      }
+    } catch {
+      // An invalid referrer does not prevent an enquiry.
+    }
+  }
+  const params = landing.searchParams;
   const captured: Attribution = {
     utmSource: clean(params.get("utm_source")),
     utmMedium: clean(params.get("utm_medium")),
     utmCampaign: clean(params.get("utm_campaign")),
-    landingPage: clean(window.location.pathname + window.location.search),
+    landingPage: clean(landing.pathname),
     referrer: externalReferrer(),
     capturedAt: new Date().toISOString(),
   };

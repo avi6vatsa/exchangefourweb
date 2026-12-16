@@ -119,7 +119,6 @@ type Contact = {
   firstName?: string;
   lastName?: string;
   website?: string;
-  source?: string;
 };
 async function contactByEmail(config: Config, email: string) {
   const result = await call<{ contact?: Contact; new?: boolean }>(
@@ -259,6 +258,7 @@ export async function captureEnquiry(
           enquiry.name,
           enquiry.phone,
           enquiry.message,
+          enquiry.attribution,
         ]),
       )
       .digest("hex");
@@ -274,7 +274,7 @@ export async function captureEnquiry(
     // Store a submitted callback number on the note, never as SMS consent.
     const fields = {
       ...(!record.firstName && !record.lastName ? splitName(enquiry.name) : {}),
-      ...(created || !record.source
+      ...(created === true
         ? {
             source: sourceLabel(enquiry.attribution),
             customFields: customFields(enquiry.attribution),
