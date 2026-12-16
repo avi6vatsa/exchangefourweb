@@ -8,9 +8,24 @@ const { chromium } = require("playwright"),
       p.setDefaultTimeout(4500);
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
-      let calls = 0;
+      let calls = 0,
+        starts = 0;
       await p.route("**/api/growth-plan", (route) => {
         const body = route.request().postDataJSON();
+        if (body.stage === "start") {
+          assert.deepEqual(body, {
+            stage: "start",
+            contact: "Jordan Lee",
+            email: "owner@example.org",
+            website: "example.org",
+            company: "",
+          });
+          starts++;
+          return route.fulfill({
+            status: starts === 1 ? 503 : 200,
+            json: { ok: starts > 1 },
+          });
+        }
         assert.equal(body.offer, "Kitchen renovations");
         assert.equal(body.website, "example.org");
         assert.equal(body.market, "Austin, TX");
@@ -33,6 +48,14 @@ const { chromium } = require("playwright"),
       await fill("website", "example.org");
       await fill("email", "owner@example.org");
       await next();
+      await p.locator("#error:not(:empty)").waitFor();
+      assert.equal(await p.inputValue("[name=email]"), "owner@example.org");
+      await next();
+      await p.locator("[name=offer]").waitFor();
+      assert.equal(starts, 2);
+      assert.equal(calls, 0);
+      await p.reload();
+      await click("[data-start]");
       await fill("offer", "Kitchen renovations");
       await fill("market", "Austin, TX");
       await fill("goal", "6 new clients");

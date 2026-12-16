@@ -8,7 +8,8 @@ const { outputText } = ts.transpileModule(source, {
     target: ts.ScriptTarget.ES2022,
   },
 });
-const saved = [],
+const started = [],
+  saved = [],
   mailed = [];
 let fail = true;
 const handlers = {};
@@ -17,6 +18,7 @@ let cookie = "";
 function load(id) {
   if (id === "@/lib/ghl")
     return {
+      saveGrowthLead: async (contact) => started.push(contact),
       saveGrowthBrief: async (email, body) => saved.push({ email, body }),
     };
   if (id === "@/lib/mailer")
@@ -60,6 +62,18 @@ const send = async (data, origin = "https://www.exchangefour.com") => {
   assert.equal(await send(brief, "https://example.net"), 403);
   for (const k of ["contact", "email", "website", "offer", "market", "goal"])
     assert.equal(await send({ ...brief, [k]: "" }), 400);
+  const lead = {
+    stage: "start",
+    email: brief.email,
+    contact: brief.contact,
+    website: brief.website,
+  };
+  assert.equal(await send({ ...lead, email: "bad" }), 400);
+  assert.equal(await send(lead), 200);
+  assert.equal(await send(lead), 200);
+  assert.equal(started.length, 1);
+  assert.equal(started[0].email, brief.email);
+  assert.equal(mailed.length, 0);
   assert.equal(saved.length, 0);
   assert.equal(await send(brief), 503);
   new Function("exports", "require", outputText)(handlers, load);

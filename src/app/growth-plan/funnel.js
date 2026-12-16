@@ -178,7 +178,7 @@ function screen() {
     ? 'We’ll use your answers and public research to prepare your Growth Plan. We’ll email you to arrange payment and your consultation. You won’t be charged today. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>'
     : step === 1
       ? "We’ll research your buyers and competitors. Please leave out private customer details."
-      : "90-day Growth Plan + one-hour consultation · $497 once. No payment on this form.";
+      : 'Growth Plan + one-hour consultation · $497 once. When you continue, we’ll save your details so we can follow up about your plan. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>';
   content.innerHTML =
     '<h2 tabindex="-1">' +
     title +
@@ -242,19 +242,30 @@ content.onsubmit = async (e) => {
       "Enter your business website, for example yourcompany.com.";
     return;
   }
-  if (step < 2) return move(step + 1);
+  if (step === 1) return move(2);
+  const first = step === 0;
+  const payload = first
+    ? {
+        stage: "start",
+        contact: data.contact,
+        email: data.email,
+        website: data.website,
+        company: data.company,
+      }
+    : data;
   save();
   busy = true;
   form.inert = true;
   $("#quit").disabled = true;
   const submit = form.querySelector("[type=submit]");
-  submit.textContent = "Sending…";
+  submit.textContent = first ? "Saving…" : "Sending…";
   $("#error").textContent = "";
   try {
     const response = await fetch("/api/growth-plan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
+      keepalive: first,
       signal: AbortSignal.timeout(55000),
     });
     if (!response.ok || !(await response.json()).ok) {
@@ -263,9 +274,12 @@ content.onsubmit = async (e) => {
           ? "Please wait a few minutes before retrying."
           : response.status === 400
             ? "Please check your website, email and answers."
-            : "We couldn’t confirm delivery. Please try again or email avi@exchangefour.com.";
+            : first
+              ? "We couldn’t save your details. Please try again."
+              : "We couldn’t confirm delivery. Please try again or email avi@exchangefour.com.";
       return;
     }
+    if (first) return move(1);
     try {
       sessionStorage.removeItem(key);
     } catch {}
@@ -277,7 +291,7 @@ content.onsubmit = async (e) => {
     busy = false;
     form.inert = false;
     $("#quit").disabled = false;
-    submit.textContent = "Send my brief →";
+    submit.textContent = first ? "Continue to questions →" : "Send my brief →";
   }
 };
 modal.oncancel = (e) => {

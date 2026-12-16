@@ -246,11 +246,39 @@ export async function captureEnquiry(
   return { contactId, opportunityCreated: !repeat };
 }
 
-/** Save the complete brief without changing existing tags or adding a sales opportunity. */
-export async function saveGrowthBrief(email:string, text:string){
- const config=getGhlConfig();
- if(!config)throw Error("CRM not configured");
- const result=await call<{contact?:{id?:string}}>(config,"/contacts/upsert",{method:"POST",body:{locationId:config.locationId,email}});
- if(!result.contact?.id)throw Error("Contact unavailable");
- await addNote(config,result.contact.id,text);
+// Use the same email upsert for both stages. Never replace tags, source or existing profile fields.
+async function growthContact(email: string) {
+  const config = getGhlConfig();
+  if (!config) throw Error("CRM not configured");
+  const result = await call<{contact?: {id: string; firstName?: string; lastName?: string; website?: string}; new?: boolean}>(config, "/contacts/upsert", {
+    method: "POST", body: {locationId: config.locationId, email},
+  });
+  if (!result.contact?.id) throw Error("Contact unavailable");
+  return {config, record: result.contact, created: result.new};
+}
+
+export async function saveGrowthLead(lead: {contact:string;website:string;email:string}) {
+  const {config, record, created} = await growthContact(lead.email);
+  const website = "https://" + lead.website;
+  const fields: Record<string,string> = {};
+  if (!record.firstName && !record.lastName) Object.assign(fields, splitName(lead.contact));
+  if (!record.website) fields.website = website;
+  if (created) fields.source = "Growth Plan";
+  if (Object.keys(fields).length) {
+    await call(config, "/contacts/" + record.id, {method:"PUT",body:fields});
+  }
+  await addNote(config,record.id,[
+    "Growth Plan · Step 1 completed",
+    "Name: "+lead.contact,
+    "Email: "+lead.email,
+    "Website: "+website,
+    "Contact details only. A submitted brief appears as a separate note."
+  ].join("\n"));
+  return record.id;
+}
+
+export async function saveGrowthBrief(email:string,text:string){
+  const {config,record} = await growthContact(email);
+  await addNote(config,record.id,text);
+  return record.id;
 }

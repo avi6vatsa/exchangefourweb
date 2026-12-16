@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import { saveGrowthBrief } from "@/lib/ghl";
+import { saveGrowthBrief, saveGrowthLead } from "@/lib/ghl";
 import { notifyGrowthBrief } from "@/lib/mailer";
 export const dynamic = "force-dynamic";
 const line = z
@@ -36,6 +36,11 @@ const schema = z
     company: z.literal("").optional(),
   })
   .strict();
+const leadSchema = schema
+  .pick({ email: true, contact: true, website: true, company: true })
+  .extend({ stage: z.literal("start") });
+const submissions = z.union([leadSchema, schema]);
+const leads = new Map<string, { expires: number; pending: Promise<boolean> }>();
 const attempts = new Map<string, number[]>();
 type Receipt = {
   expires: number;
@@ -49,6 +54,8 @@ const reply = (status: number) =>
     { ok: status === 200 },
     { status, headers: { "Cache-Control": "no-store" } },
   );
+const contactRef = (id: string) =>
+  createHash("sha256").update(String(id)).digest("hex").slice(0, 16);
 export async function POST(req: Request) {
   if (
     req.headers.get("origin") !== new URL(req.url).origin &&
@@ -60,7 +67,7 @@ export async function POST(req: Request) {
   if (req.headers.get("content-type") !== "application/json") return reply(415);
   const length = Number(req.headers.get("content-length"));
   if (!length || length > 16000) return reply(413);
-  const parsed = schema.safeParse(await req.json().catch(() => null));
+  const parsed = submissions.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return reply(400);
   const now = Date.now();
   const ip =
@@ -73,6 +80,30 @@ export async function POST(req: Request) {
   const recent = (attempts.get(ip) || []).filter((t) => t > now - 600000);
   if (recent.length >= 10) return reply(429);
   attempts.set(ip, [...recent, now]);
+  for (const [key, item] of leads) if (item.expires < now) leads.delete(key);
+  if ("stage" in parsed.data) {
+    const lead = parsed.data;
+    const key = createHash("sha256")
+      .update(JSON.stringify([lead.email, lead.contact, lead.website]))
+      .digest("hex");
+    let entry = leads.get(key);
+    if (!entry) {
+      const pending = saveGrowthLead(lead).then(
+        (id) => {
+          console.info("Growth Plan first step saved", contactRef(id));
+          return true;
+        },
+        () => {
+          leads.delete(key);
+          console.error("Growth Plan first step failed");
+          return false;
+        },
+      );
+      entry = { pending, expires: now + 3600000 };
+      leads.set(key, entry);
+    }
+    return reply((await entry.pending) ? 200 : 503);
+  }
   const { contact, email, website, offer, market, goal, notes } = parsed.data;
   const reference = createHash("sha256")
     .update(
@@ -123,7 +154,8 @@ export async function POST(req: Request) {
       receipt.saved
         ? null
         : saveGrowthBrief(email, text).then(
-            () => {
+            (id) => {
+              console.info("Growth Plan complete brief saved", contactRef(id));
               receipt.saved = true;
             },
             () => console.error("Growth Plan CRM write failed", reference),
@@ -141,7 +173,7 @@ export async function POST(req: Request) {
     });
   }
   await receipt.running;
-  if (receipt.saved) console.info("Growth Plan CRM saved",reference);
+  if (receipt.saved) console.info("Growth Plan CRM saved", reference);
   if (!receipt.saved || !receipt.sent) {
     const response = reply(503);
     if (secret && (receipt.saved || receipt.sent)) {
