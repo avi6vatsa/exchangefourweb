@@ -1,0 +1,4934 @@
+/* This route shares a layout with existing pages. Keep all rules local even when Next retains the stylesheet after a client transition. */
+@font-face {
+  font-family: E4;
+  src: url("/brand/dm-sans.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+body:has(#exchange-home) {
+  --paper: #fff;
+  --ink: #12151c;
+  --accent: #2e6195;
+  --wash: #ecf4fa;
+  --deep: #1a3561;
+  --line: #dae9f5;
+  --sub: #626876;
+  --round: 19px;
+  --e4-light: var(--paper);
+  --e4-dark: var(--deep);
+  --e4-primary-bg: var(--paper);
+  --e4-secondary-bg: var(--deep);
+  --e4-tertiary-bg: var(--accent);
+  --e4-secondary: var(--accent);
+  --e4-primary: var(--line);
+  --e4-lines-over-white: color-mix(in srgb, var(--accent) 20%, transparent);
+  --e4-text-secondary-light: var(--sub);
+  --font-body: E4;
+  --font-heading: E4;
+  font:
+    450 16px/1.5 E4,
+    Arial;
+  letter-spacing: -0.024em;
+  background: var(--paper);
+  color: var(--ink);
+}
+body:has(#exchange-home).dark {
+  background: var(--deep);
+}
+:where(body:has(#exchange-home)) .navbar_component {
+  display: none !important;
+}
+:where(body:has(#exchange-home)) button,
+:where(body:has(#exchange-home)) a {
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+:where(body:has(#exchange-home)) button:hover,
+:where(body:has(#exchange-home)) a:hover {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) button:focus-visible,
+:where(body:has(#exchange-home)) a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(body:has(#exchange-home)) svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+:where(body:has(#exchange-home)) h1,
+:where(body:has(#exchange-home)) h2,
+:where(body:has(#exchange-home)) h3,
+:where(body:has(#exchange-home)) .circle-list-el-h2 {
+  font-family: E4;
+  letter-spacing: -0.065em;
+  line-height: 1.06;
+  font-weight: 550;
+  margin: 0;
+}
+:where(body:has(#exchange-home)) h2 {
+  font-size: clamp(40px, 4.4vw, 78px);
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) h3 {
+  font-size: clamp(24px, 2.05vw, 38px);
+  letter-spacing: -0.05em;
+}
+:where(body:has(#exchange-home)) p {
+  color: var(--sub);
+  line-height: 1.54;
+  text-wrap: pretty;
+}
+:where(body:has(#exchange-home)) sub {
+  display: block;
+  bottom: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sub);
+}
+:where(body:has(#exchange-home)) b,
+:where(body:has(#exchange-home)) strong {
+  font-weight: 630;
+}
+:where(body:has(#exchange-home)) small {
+  font:
+    500 11px/1.45 Menlo,
+    monospace;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+:where(body:has(#exchange-home)) .brand,
+:where(body:has(#exchange-home)) .action,
+:where(body:has(#exchange-home)) .mast,
+:where(body:has(#exchange-home)) .mast nav,
+:where(body:has(#exchange-home)) .mast > div,
+:where(body:has(#exchange-home)) .tag,
+:where(body:has(#exchange-home)) .buttons,
+:where(body:has(#exchange-home)) .deskhead,
+:where(body:has(#exchange-home)) .desk b,
+:where(body:has(#exchange-home)) .railitem,
+:where(body:has(#exchange-home)) .node,
+:where(body:has(#exchange-home)) .node > span,
+:where(body:has(#exchange-home)) .jobs b,
+:where(body:has(#exchange-home)) .tabs,
+:where(body:has(#exchange-home)) .tab,
+:where(body:has(#exchange-home)) .demohead,
+:where(body:has(#exchange-home)) .demohead b,
+:where(body:has(#exchange-home)) .steps,
+:where(body:has(#exchange-home)) .foot,
+:where(body:has(#exchange-home)) .proof b,
+:where(body:has(#exchange-home)) .stack,
+:where(body:has(#exchange-home)) #run,
+:where(body:has(#exchange-home)) .mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+:where(body:has(#exchange-home)) .mast {
+  width: 100%;
+  height: 78px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 105;
+  padding: 0 6%;
+  background: color-mix(in srgb, var(--paper) 91%, transparent);
+  backdrop-filter: blur(16px);
+  justify-content: space-between;
+  color: var(--ink);
+}
+:where(body:has(#exchange-home)) .brand {
+  font-size: 23px;
+  letter-spacing: -0.065em;
+  font-weight: 730;
+  white-space: nowrap;
+}
+:where(body:has(#exchange-home)) .brand svg {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .mast nav {
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 540;
+}
+:where(body:has(#exchange-home)) .action,
+:where(body:has(#exchange-home)) #run {
+  width: fit-content;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  font-size: 15px;
+  padding: 14px 22px;
+  line-height: 1.35;
+  border-radius: 100px;
+  justify-content: center;
+}
+:where(body:has(#exchange-home)) .action svg {
+  width: 18px;
+  height: 18px;
+}
+:where(body:has(#exchange-home)) .primary,
+:where(body:has(#exchange-home)) #run {
+  background: var(--ink);
+  color: white;
+}
+:where(body:has(#exchange-home)) .primary:hover,
+:where(body:has(#exchange-home)) #run:hover {
+  background: var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) .quiet {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:where(body:has(#exchange-home)) .quiet:hover {
+  background: var(--wash);
+}
+:where(body:has(#exchange-home)) .mast .action {
+  font-size: 14px;
+  padding: 11px 19px;
+}
+:where(body:has(#exchange-home)) #menu {
+  display: none;
+}
+:where(body:has(#exchange-home)) .hero_section {
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  pointer-events: auto;
+  color: var(--ink);
+}
+:where(body:has(#exchange-home)) .front {
+  width: 100%;
+  max-width: 1680px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 85px 6% 18px;
+  gap: clamp(20px, 5vh, 80px);
+  height: 100%;
+}
+:where(body:has(#exchange-home)) .center {
+  text-align: center;
+}
+:where(body:has(#exchange-home)) .tag {
+  display: inline-flex;
+  width: fit-content;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 580;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+:where(body:has(#exchange-home)) .tag svg {
+  width: 17px;
+  height: 17px;
+}
+:where(body:has(#exchange-home)) .front .tag {
+  border-radius: 40px;
+  padding: 7px 13px;
+  background: var(--wash);
+  margin-bottom: 2vh;
+}
+:where(body:has(#exchange-home)) .front h1 {
+  font-size: min(5.55vw, 8.35vh, 98px);
+  line-height: 1.035;
+  letter-spacing: -0.072em;
+}
+:where(body:has(#exchange-home)) .front p {
+  font-size: clamp(16px, 1.35vw, 22px);
+  margin: 2vh 0 0;
+  line-height: 1.46;
+}
+:where(body:has(#exchange-home)) .buttons {
+  justify-content: center;
+  margin-top: 3vh;
+  gap: 13px;
+}
+:where(body:has(#exchange-home)) em {
+  font-style: normal;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .app {
+  border: 1px solid var(--line);
+  box-shadow:
+    0 22px 65px -22px #1a356126,
+    0 3px 10px #1a356110;
+  background: #fff;
+  border-radius: var(--round);
+  color: var(--ink);
+}
+:where(body:has(#exchange-home)) .desk {
+  width: min(960px, 88vw);
+  border: 1px solid #dae9f5;
+  box-shadow:
+    0 0 0 7px #e7f0f895,
+    0 22px 60px #2e619517;
+  font-size: 14px;
+  overflow: hidden;
+}
+:where(body:has(#exchange-home)) .deskhead,
+:where(body:has(#exchange-home)) .demohead,
+:where(body:has(#exchange-home)) .steps,
+:where(body:has(#exchange-home)) .foot,
+:where(body:has(#exchange-home)) .proof b {
+  justify-content: space-between;
+}
+:where(body:has(#exchange-home)) .deskhead {
+  padding: 12px 21px;
+  border-bottom: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .deskhead svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .panes {
+  display: grid;
+  grid-template-columns: 23% 49% 28%;
+}
+:where(body:has(#exchange-home)) .panes > div {
+  padding: 18px 22px;
+}
+:where(body:has(#exchange-home)) .panes .rail {
+  background: #fafbff;
+  padding: 13px;
+  border-right: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .railitem {
+  padding: 9px 12px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+:where(body:has(#exchange-home)) .railitem[aria-pressed="true"],
+:where(body:has(#exchange-home)) .tab[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 630;
+}
+:where(body:has(#exchange-home)) .railitem svg,
+:where(body:has(#exchange-home)) .thread svg,
+:where(body:has(#exchange-home)) .tab svg {
+  width: 16px;
+  height: 16px;
+}
+:where(body:has(#exchange-home)) .bubble {
+  font-size: 14px;
+  background: #f1f3f6;
+  border-radius: 13px 13px 13px 2px;
+  padding: 10px 14px;
+  width: fit-content;
+  max-width: 91%;
+  margin: 12px 0 0;
+  text-align: left;
+}
+:where(body:has(#exchange-home)) .reply {
+  background: var(--accent);
+  color: white;
+  margin-left: auto;
+  border-radius: 13px 13px 2px 13px;
+}
+:where(body:has(#exchange-home)) .summary {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+:where(body:has(#exchange-home)) .summary .tag {
+  background: none;
+  padding: 0;
+  color: #158465;
+}
+:where(body:has(#exchange-home)) .summary b {
+  font-size: 18px;
+}
+:where(body:has(#exchange-home)) .summary button,
+:where(body:has(#exchange-home)) .mode button {
+  margin-top: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+:where(body:has(#exchange-home)) .blueprint {
+  height: min(73vh, 680px);
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 85% 0%, #e5dcff 2%, transparent 50%),
+    radial-gradient(ellipse at 0 80%, #ffdcbf, transparent 56%),
+    linear-gradient(140deg, #fff7ed, #d6cefa);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3.7vh;
+  position: relative;
+  isolation: isolate;
+}
+:where(body:has(#exchange-home)) .blueprint:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#41325925 0.8px, transparent 1px) 0 0 / 15px 15px;
+  z-index: -1;
+  border-radius: inherit;
+}
+:where(body:has(#exchange-home)) .nodes {
+  width: 76%;
+}
+:where(body:has(#exchange-home)) .node {
+  position: relative;
+  margin: 0 auto;
+  background: #ffffffed;
+  border: 1px solid white;
+  border-radius: 15px;
+  box-shadow:
+    0 8px 20px #44346212,
+    0 2px 3px #2517530c;
+  padding: clamp(8px, 1.65vh, 20px) 17px;
+  gap: 15px;
+  width: 91%;
+  transition: transform 0.3s;
+}
+:where(body:has(#exchange-home)) .node + .node {
+  margin-top: 3vh;
+}
+:where(body:has(#exchange-home)) .node + .node:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 3vh;
+  top: calc(-3vh - 1px);
+  background: #937cbc;
+  left: 50%;
+}
+:where(body:has(#exchange-home)) .node i {
+  margin-left: auto;
+  color: #999;
+  font: 12px Menlo;
+}
+:where(body:has(#exchange-home)) .node > span,
+:where(body:has(#exchange-home)) .svc summary > span {
+  width: 41px;
+  height: 41px;
+  background: var(--wash);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+:where(body:has(#exchange-home)) .node:nth-child(odd) > span {
+  background: #f9ecdf;
+  color: #b85112;
+}
+:where(body:has(#exchange-home)) .node.selected {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 10px 15px #16152212;
+  transform: scale(1.045);
+}
+:where(body:has(#exchange-home)) .node.done > span {
+  color: #007659;
+  background: #d2f9ea;
+}
+:where(body:has(#exchange-home)) .node.done i {
+  font-size: 0;
+}
+:where(body:has(#exchange-home)) .node.done i:after {
+  content: "✓";
+  font-size: 18px;
+  color: #087751;
+}
+:where(body:has(#exchange-home)) .jobs button {
+  padding: 23px;
+  text-align: left;
+  border-radius: var(--round);
+  background: #e9f1e7;
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+:where(body:has(#exchange-home)) .jobs button:nth-child(2) {
+  background: #fff0db;
+}
+:where(body:has(#exchange-home)) .jobs button:last-child {
+  background: #e4eef7;
+}
+:where(body:has(#exchange-home)) .jobs button:hover {
+  transform: translateY(-5px);
+  color: inherit;
+}
+:where(body:has(#exchange-home)) .jobs b {
+  font-size: clamp(18px, 1.55vw, 25px);
+  letter-spacing: -0.055em;
+}
+:where(body:has(#exchange-home)) .jobs b svg:last-child {
+  margin-left: auto;
+}
+:where(body:has(#exchange-home)) .jobs button > span {
+  font-size: 15px;
+  display: block;
+  margin: 5px 0 14px;
+}
+:where(body:has(#exchange-home)) .tile {
+  height: clamp(105px, 16vh, 195px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+:where(body:has(#exchange-home)) .tile strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+:where(body:has(#exchange-home)) .tile .bubble {
+  margin: 0 auto 0 3%;
+  background: #fff;
+}
+:where(body:has(#exchange-home)) .tile .reply {
+  background: var(--ink);
+  margin: 0 3% 0 auto;
+}
+:where(body:has(#exchange-home)) .stack svg,
+:where(body:has(#exchange-home)) .mini svg {
+  width: 54px;
+  height: 54px;
+  background: white;
+  box-shadow: 0 5px 12px #1010200b;
+  padding: 15px;
+  border-radius: 14px;
+}
+:where(body:has(#exchange-home)) .creative {
+  display: flex;
+  justify-content: center;
+}
+:where(body:has(#exchange-home)) .creative i {
+  width: 64px;
+  height: min(10vh, 100px);
+  display: block;
+  box-shadow: 0 6px 18px #1232;
+  border: 4px solid white;
+  border-radius: 10px;
+  background: repeating-radial-gradient(
+    ellipse at 0 10%,
+    #fab783 0 8px,
+    #ff793f 9px 17px
+  );
+  transform: rotate(-14deg);
+}
+:where(body:has(#exchange-home)) .creative i:nth-child(2) {
+  background: repeating-linear-gradient(
+    45deg,
+    #005a46 0 12px,
+    #d3ef96 13px 22px
+  );
+  transform: translateY(-6px);
+  z-index: 1;
+  margin: 0 -15px;
+}
+:where(body:has(#exchange-home)) .creative i:last-child {
+  background: radial-gradient(
+    circle,
+    #ea683f 30%,
+    #ffdb70 31% 55%,
+    #2e6195 56%
+  );
+  transform: rotate(14deg);
+}
+:where(body:has(#exchange-home)) .advrow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 5%;
+}
+:where(body:has(#exchange-home)) .adv_box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font-size: clamp(13px, 1.2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--paper);
+  box-shadow: 0 5px 25px #1a35610a;
+}
+:where(body:has(#exchange-home)) .adv_box svg {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .intersection_section,
+:where(body:has(#exchange-home)) .unified_lines_trigger {
+  text-align: center;
+  padding: 15vh 7%;
+}
+:where(body:has(#exchange-home)) .intersection_section h2,
+:where(body:has(#exchange-home)) .unified_lines_trigger h2 {
+  max-width: 760px;
+  margin: auto;
+}
+:where(body:has(#exchange-home)) .unified_lines_trigger h2 {
+  margin: 0 auto;
+}
+:where(body:has(#exchange-home)) .response {
+  padding: 0 8%;
+  color: white;
+  max-width: 1050px;
+}
+:where(body:has(#exchange-home)) .response p,
+:where(body:has(#exchange-home)) .response .tag {
+  color: #fff;
+  max-width: 485px;
+  margin: 20px 0;
+  font-size: 18px;
+}
+:where(body:has(#exchange-home)) .response .tag {
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .services_section_text {
+  margin-left: 6vw;
+  font: 12px Menlo;
+  letter-spacing: 0.09em;
+}
+:where(body:has(#exchange-home)) .circle-list-el-content p {
+  max-width: 310px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+:where(body:has(#exchange-home)) .circle-list-el-h2 {
+  font-size: clamp(21px, 2.6vw, 52px);
+}
+:where(body:has(#exchange-home)) .reel {
+  padding: 0 7%;
+}
+:where(body:has(#exchange-home)) .mask_text_fade_in {
+  position: absolute;
+  right: 8%;
+  color: white;
+}
+:where(body:has(#exchange-home)) .line_box_container,
+:where(body:has(#exchange-home)) .line_box_container.text_box {
+  border-radius: var(--round);
+  padding: 22px;
+  gap: 8px;
+  box-shadow: 0 12px 30px #1231;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+:where(body:has(#exchange-home)) .line_box_container strong {
+  font-size: 26px;
+  letter-spacing: -0.045em;
+}
+:where(body:has(#exchange-home)) .text_box strong {
+  font-size: 48px;
+  line-height: 1.1;
+}
+:where(body:has(#exchange-home)) .line_box_container.text_box,
+:where(body:has(#exchange-home)) .text_box small {
+  color: white;
+}
+:where(body:has(#exchange-home)) .line_box_container.text_box {
+  border: 1px solid #fff3;
+  background: var(--deep);
+}
+:where(body:has(#exchange-home)) .line_box_container > svg {
+  color: var(--accent);
+  width: 30px;
+  height: 30px;
+}
+:where(body:has(#exchange-home)) .mask_text_fade_out {
+  color: var(--ink);
+}
+:where(body:has(#exchange-home)) #more {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 6;
+}
+:where(body:has(#exchange-home)) .block,
+:where(body:has(#exchange-home)) .home-closing {
+  padding: clamp(65px, 7vw, 150px) max(7vw, (100vw - 1220px)/2);
+  border-bottom: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .block > h2,
+:where(body:has(#exchange-home)) .home-closing h2,
+:where(body:has(#exchange-home)) #estimate h2 {
+  margin: 18px 0 46px;
+  max-width: 900px;
+}
+:where(body:has(#exchange-home)) .v0 .block > h2,
+:where(body:has(#exchange-home)) .v0 .home-closing h2,
+:where(body:has(#exchange-home)) .v0 .block > .tag {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  margin-inline: auto;
+}
+:where(body:has(#exchange-home)) .v0 .block > .tag {
+  display: flex;
+}
+:where(body:has(#exchange-home)) .tabs {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+:where(body:has(#exchange-home)) .tab {
+  padding: 11px 17px;
+  font-size: 15px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .tab[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+:where(body:has(#exchange-home)) .sample,
+:where(body:has(#exchange-home)) #estimate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6%;
+}
+:where(body:has(#exchange-home)) .sample {
+  background: var(--wash);
+  padding: 5%;
+  border-radius: var(--round);
+}
+:where(body:has(#exchange-home)) .desc h3 {
+  font-size: clamp(30px, 3.2vw, 58px);
+  margin: 16px 0;
+}
+:where(body:has(#exchange-home)) .desc p {
+  margin: 12px 0 26px;
+  font-size: 18px;
+}
+:where(body:has(#exchange-home)) .demo,
+:where(body:has(#exchange-home)) .calc {
+  padding: 26px;
+}
+:where(body:has(#exchange-home)) .demohead {
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .demohead svg {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) #sampleBody {
+  min-height: 235px;
+  padding: 15px 0;
+}
+:where(body:has(#exchange-home)) #sampleBody p,
+:where(body:has(#exchange-home)) #sampleBody b {
+  display: block;
+  margin-top: 10px;
+}
+:where(body:has(#exchange-home)) .steps .action {
+  padding: 12px 18px;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+:where(body:has(#exchange-home)) .svc,
+:where(body:has(#exchange-home)) .mode,
+:where(body:has(#exchange-home)) .proof {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+:where(body:has(#exchange-home)) .svc {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+:where(body:has(#exchange-home)) .svc details {
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: white;
+  padding: 25px;
+}
+:where(body:has(#exchange-home)) .svc summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+:where(body:has(#exchange-home)) .svc summary::-webkit-details-marker {
+  display: none;
+}
+:where(body:has(#exchange-home)) .svc h3 {
+  font-size: 23px;
+}
+:where(body:has(#exchange-home)) .svc p {
+  margin-top: 7px;
+}
+:where(body:has(#exchange-home)) .svc summary b {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 400;
+}
+:where(body:has(#exchange-home)) .svc details[open] summary b {
+  transform: rotate(45deg);
+}
+:where(body:has(#exchange-home)) .inside {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+:where(body:has(#exchange-home)) .inside span {
+  font-size: 13px;
+  display: inline-block;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: var(--wash);
+  margin: 8px 5px 0 0;
+}
+:where(body:has(#exchange-home)) .mode article,
+:where(body:has(#exchange-home)) .proof a {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+:where(body:has(#exchange-home)) .mini {
+  background: var(--wash);
+  padding: 26px 4px;
+  width: 100%;
+  justify-content: center;
+  border-radius: 13px;
+  margin-bottom: 27px;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .mode p {
+  margin: 15px 0;
+  flex: 1;
+}
+:where(body:has(#exchange-home)) .proof strong {
+  font-size: clamp(44px, 6vw, 100px);
+  font-weight: 510;
+  letter-spacing: -0.08em;
+  margin: 25px 0 0;
+}
+:where(body:has(#exchange-home)) .proof b {
+  width: 100%;
+}
+:where(body:has(#exchange-home)) .proof a:hover {
+  background: var(--wash);
+}
+:where(body:has(#exchange-home)) .v0 #software {
+  background: #f6f7fb;
+}
+:where(body:has(#exchange-home)) .v0 .mode article {
+  background: white;
+}
+:where(body:has(#exchange-home)) .calc label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+:where(body:has(#exchange-home)) .calc input {
+  width: 100px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) output {
+  display: block;
+  font-size: 45px;
+  letter-spacing: -0.06em;
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+:where(body:has(#exchange-home)) .home-closing {
+  background: var(--deep);
+  color: white;
+  padding-bottom: 35px;
+}
+:where(body:has(#exchange-home)) .home-closing p {
+  color: #fffc;
+  max-width: 540px;
+  font-size: 19px;
+  margin: 0 0 30px;
+}
+:where(body:has(#exchange-home)) .home-closing .primary {
+  background: white;
+  color: var(--deep);
+}
+:where(body:has(#exchange-home)) .home-closing .brand svg {
+  color: white;
+}
+:where(body:has(#exchange-home)) .foot {
+  margin-top: 90px;
+  border-top: 1px solid #fff3;
+  padding: 26px 0;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .v0 .home-closing {
+  text-align: center;
+}
+:where(body:has(#exchange-home)) .v0 .home-closing p,
+:where(body:has(#exchange-home)) .v0 .home-closing .primary {
+  margin-inline: auto;
+}
+:where(body:has(#exchange-home)) .home-closing a:hover,
+:where(body:has(#exchange-home)) .home-closing button:hover {
+  opacity: 0.8;
+  color: inherit;
+}
+:where(body:has(#exchange-home)) .home-closing .primary:hover {
+  color: var(--deep);
+}
+:where(body:has(#exchange-home)) dialog {
+  margin: auto;
+  width: min(560px, 92vw);
+  padding: 35px;
+  border-radius: 20px;
+  color: var(--ink);
+  background: white;
+}
+:where(body:has(#exchange-home)) dialog::backdrop {
+  background: #0d122864;
+  backdrop-filter: blur(4px);
+}
+:where(body:has(#exchange-home)) dialog form {
+  float: right;
+}
+:where(body:has(#exchange-home)) dialog p,
+:where(body:has(#exchange-home)) dialog a {
+  margin: 20px 0;
+}
+:where(body:has(#exchange-home)) dialog article {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1100px) {
+  :where(body:has(#exchange-home)) .mast nav {
+    gap: 15px;
+  }
+  :where(body:has(#exchange-home)) .nodes {
+    width: 95%;
+  }
+  :where(body:has(#exchange-home)) .node {
+    padding: 10px;
+  }
+  :where(body:has(#exchange-home)) .block,
+  :where(body:has(#exchange-home)) .home-closing {
+    padding-inline: 5vw;
+  }
+  :where(body:has(#exchange-home)) .mode article,
+  :where(body:has(#exchange-home)) .proof a {
+    padding: 17px;
+  }
+  :where(body:has(#exchange-home)) .mini svg {
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+  }
+}
+@media (max-width: 991px) {
+  :where(body:has(#exchange-home)) .mast {
+    height: 62px;
+    padding: 0 4vw;
+  }
+  :where(body:has(#exchange-home)) .mast nav {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .mast.show nav {
+    display: flex;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: var(--paper);
+    border-radius: 0;
+    padding: 22px 5%;
+    flex-direction: column;
+    align-items: stretch;
+    box-shadow: 0 12px 20px #1a356110;
+  }
+  :where(body:has(#exchange-home)) .mast nav button {
+    text-align: left;
+    padding: 8px;
+  }
+  :where(body:has(#exchange-home)) #menu {
+    display: block;
+  }
+  :where(body:has(#exchange-home)) .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  :where(body:has(#exchange-home)) .mast .action {
+    font-size: 12px;
+    padding: 9px 13px;
+  }
+  :where(body:has(#exchange-home)) .mast > div {
+    gap: 14px;
+  }
+  :where(body:has(#exchange-home)) .front {
+    padding: 68px 5% 15px;
+    gap: 4svh;
+  }
+  :where(body:has(#exchange-home)) .front h1 {
+    font-size: 7.5vw;
+  }
+  :where(body:has(#exchange-home)) .panes {
+    grid-template-columns: 1fr 2fr;
+  }
+  :where(body:has(#exchange-home)) .summary {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .nodes {
+    width: 85%;
+  }
+  :where(body:has(#exchange-home)) .node {
+    padding: 8px 14px;
+    text-align: left;
+  }
+  :where(body:has(#exchange-home)) .node + .node {
+    margin-top: 1.4svh;
+  }
+  :where(body:has(#exchange-home)) .node + .node:before {
+    height: 1.4svh;
+    top: calc(-1.4svh - 1px);
+  }
+  :where(body:has(#exchange-home)) .node > span {
+    height: 32px;
+    width: 32px;
+  }
+  :where(body:has(#exchange-home)) .node b {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .node sub {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .jobs button {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .jobs b {
+    font-size: 17px;
+  }
+  :where(body:has(#exchange-home)) .jobs button > span {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .stack {
+    gap: 4px;
+  }
+  :where(body:has(#exchange-home)) .stack svg {
+    width: 41px;
+    height: 41px;
+    padding: 9px;
+  }
+  :where(body:has(#exchange-home)) .advrow {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  :where(body:has(#exchange-home)) .circle-list-el-content p {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .mask_text_fade_in {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .sample,
+  :where(body:has(#exchange-home)) #estimate {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  :where(body:has(#exchange-home)) .sample {
+    padding: 24px;
+  }
+  :where(body:has(#exchange-home)) .svc {
+    grid-template-columns: 1fr;
+  }
+  :where(body:has(#exchange-home)) .mode,
+  :where(body:has(#exchange-home)) .proof {
+    grid-template-columns: 1fr;
+  }
+  :where(body:has(#exchange-home)) .mode article,
+  :where(body:has(#exchange-home)) .proof a {
+    padding: 24px;
+  }
+  :where(body:has(#exchange-home)) .mode article {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    column-gap: 25px;
+  }
+  :where(body:has(#exchange-home)) .mini {
+    grid-row: span 3;
+    margin: 0;
+    height: 100%;
+  }
+  :where(body:has(#exchange-home)) .mode button {
+    text-align: left;
+  }
+  :where(body:has(#exchange-home)) .proof strong {
+    margin: 0;
+  }
+  :where(body:has(#exchange-home)) .services_section_text {
+    font-size: 10px;
+  }
+  :where(body:has(#exchange-home)) .reel h2 {
+    font-size: 32px;
+  }
+  :where(body:has(#exchange-home)) .line_box_container,
+  :where(body:has(#exchange-home)) .line_box_container.text_box {
+    gap: 4px;
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .text_box strong {
+    font-size: 32px;
+  }
+  :where(body:has(#exchange-home)) .line_box_container strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 700px) {
+  :where(body:has(#exchange-home)) .mast .action svg {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front {
+    gap: 3.5svh;
+  }
+  :where(body:has(#exchange-home)) .front h1 {
+    font-size: min(9.7vw, 5.7svh);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    font-size: 15px;
+    max-width: 410px;
+    margin: 1.8svh auto 0;
+  }
+  :where(body:has(#exchange-home)) .front p br {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    font-size: 11px;
+    margin-bottom: 1.6svh;
+  }
+  :where(body:has(#exchange-home)) .buttons {
+    gap: 7px;
+    margin-top: 2.4svh;
+  }
+  :where(body:has(#exchange-home)) .buttons .action {
+    font-size: 13px;
+    padding: 12px 13px;
+    gap: 5px;
+  }
+  :where(body:has(#exchange-home)) .buttons .quiet svg {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .panes {
+    display: block;
+  }
+  :where(body:has(#exchange-home)) .desk {
+    width: 100%;
+    max-width: 440px;
+  }
+  :where(body:has(#exchange-home)) .deskhead {
+    padding: 12px;
+  }
+  :where(body:has(#exchange-home)) .deskhead small {
+    font-size: 9px;
+  }
+  :where(body:has(#exchange-home)) .panes .rail {
+    display: flex;
+    padding: 7px;
+    justify-content: space-evenly;
+    border: 0;
+  }
+  :where(body:has(#exchange-home)) .railitem {
+    width: auto;
+    padding: 8px 10px;
+  }
+  :where(body:has(#exchange-home)) .railitem svg {
+    height: 19px;
+    width: 19px;
+  }
+  :where(body:has(#exchange-home)) .railitem {
+    font-size: 0;
+    gap: 0;
+  }
+  :where(body:has(#exchange-home)) .panes .thread {
+    padding: 12px 15px;
+  }
+  :where(body:has(#exchange-home)) .bubble {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  :where(body:has(#exchange-home)) .node {
+    gap: 9px;
+    padding: 7px 10px;
+    width: 100%;
+  }
+  :where(body:has(#exchange-home)) .node sub {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .node b {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .node i {
+    font-size: 10px;
+  }
+  :where(body:has(#exchange-home)) .node > span {
+    height: 27px;
+    width: 27px;
+    border-radius: 7px;
+  }
+  :where(body:has(#exchange-home)) .node svg {
+    width: 16px;
+  }
+  :where(body:has(#exchange-home)) #run {
+    font-size: 13px;
+    padding: 9px 15px;
+  }
+  :where(body:has(#exchange-home)) .jobs button {
+    position: relative;
+    padding: 21px 14px;
+    border-radius: 15px;
+  }
+  :where(body:has(#exchange-home)) .jobs button > span {
+    font-size: 12px;
+    margin: 4px 0 0;
+  }
+  :where(body:has(#exchange-home)) .jobs b svg:last-child {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .tile {
+    position: absolute;
+    right: 6px;
+    width: 30%;
+    top: 0;
+    bottom: 0;
+    height: auto;
+  }
+  :where(body:has(#exchange-home)) .tile strong {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .creative i {
+    width: 32px;
+    height: 44px;
+    border-width: 2px;
+  }
+  :where(body:has(#exchange-home)) .creative i:nth-child(2) {
+    margin-inline: -9px;
+  }
+  :where(body:has(#exchange-home)) .tile .bubble {
+    font-size: 0;
+    margin: 0;
+    width: 62px;
+    height: 16px;
+    padding: 0;
+    transform: translateX(-6px);
+  }
+  :where(body:has(#exchange-home)) .tile .reply {
+    transform: translateX(6px);
+  }
+  :where(body:has(#exchange-home)) .stack svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+  }
+  :where(body:has(#exchange-home)) .stack svg:nth-child(2) {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .stack {
+    font-size: 0;
+    gap: 1px;
+  }
+  :where(body:has(#exchange-home)) .advrow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 8px;
+  }
+  :where(body:has(#exchange-home)) .adv_box {
+    font-size: 12px;
+    justify-content: center;
+    padding: 10px;
+    gap: 5px;
+  }
+  :where(body:has(#exchange-home)) .adv_box svg {
+    width: 15px;
+  }
+  :where(body:has(#exchange-home)) .services_section_text {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .response h2,
+  :where(body:has(#exchange-home)) .intersection_section h2,
+  :where(body:has(#exchange-home)) .unified_lines_trigger h2 {
+    font-size: 9vw;
+  }
+  :where(body:has(#exchange-home)) .response p {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .sample {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .tab {
+    font-size: 12px;
+    gap: 5px;
+    padding: 10px;
+  }
+  :where(body:has(#exchange-home)) .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  :where(body:has(#exchange-home)) .block h2,
+  :where(body:has(#exchange-home)) .home-closing h2 {
+    margin-bottom: 30px;
+    font-size: 37px;
+  }
+  :where(body:has(#exchange-home)) .block .tag {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .desc p {
+    font-size: 16px;
+    margin-bottom: 13px;
+  }
+  :where(body:has(#exchange-home)) .demo,
+  :where(body:has(#exchange-home)) .calc {
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .demohead small {
+    font-size: 10px;
+  }
+  :where(body:has(#exchange-home)) .demohead b {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) #sampleBody {
+    min-height: 248px;
+  }
+  :where(body:has(#exchange-home)) .svc details {
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .svc summary {
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .svc h3 {
+    font-size: 19px;
+  }
+  :where(body:has(#exchange-home)) .svc p {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .mode article {
+    display: block;
+  }
+  :where(body:has(#exchange-home)) .mini {
+    height: auto;
+    margin-bottom: 20px;
+  }
+  :where(body:has(#exchange-home)) .mode article {
+    padding: 20px;
+  }
+  :where(body:has(#exchange-home)) .foot {
+    display: grid;
+    gap: 20px;
+    text-align: left;
+  }
+  :where(body:has(#exchange-home)) .foot button {
+    width: fit-content;
+  }
+  :where(body:has(#exchange-home)) .node + .node {
+    margin-top: 1.2svh;
+  }
+  :where(body:has(#exchange-home)) .blueprint small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 720px) {
+  :where(body:has(#exchange-home)) .front {
+    gap: 2.4svh;
+  }
+  :where(body:has(#exchange-home)) .node {
+    padding-block: 5px;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    margin-top: 12px;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    margin-bottom: 10px;
+  }
+  :where(body:has(#exchange-home)) .buttons {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 370px) {
+  :where(body:has(#exchange-home)) .buttons .action {
+    font-size: 12px;
+    padding: 10px;
+  }
+  :where(body:has(#exchange-home)) .buttons svg {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .mast .brand {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .jobs button > span {
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    font-size: 10px;
+  }
+  :where(body:has(#exchange-home)) .tile {
+    right: 1px;
+  }
+  :where(body:has(#exchange-home)) .deskhead small {
+    font-size: 8px;
+  }
+}
+@media (max-height: 570px) {
+  :where(body:has(#exchange-home)) .front .tag,
+  :where(body:has(#exchange-home)) .front p,
+  :where(body:has(#exchange-home)) .desk,
+  :where(body:has(#exchange-home)) .tile {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front h1 {
+    font-size: min(7vw, 10svh);
+  }
+  :where(body:has(#exchange-home)) .jobs button > span {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .jobs b {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .jobs button {
+    padding: 10px !important;
+  }
+}
+@media (max-width: 700px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: 8.8vw;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 em {
+    white-space: nowrap;
+  }
+  :where(body:has(#exchange-home)) .tile .bubble:after {
+    content: "•••";
+    font-size: 12px;
+    display: block;
+    line-height: 15px;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    max-width: 320px;
+  }
+}
+:where(body:has(#exchange-home)) .hero_title {
+  pointer-events: none;
+}
+@media (min-width: 992px) {
+  :where(body:has(#exchange-home)) .reel {
+    padding-bottom: 4vh;
+  }
+  :where(body:has(#exchange-home)) .reel .box_row_container {
+    padding-top: clamp(140px, 17vh, 180px);
+  }
+  :where(body:has(#exchange-home)) .mask_text_fade_in {
+    right: 7%;
+  }
+  :where(body:has(#exchange-home)) .line_box_container.text_box {
+    aspect-ratio: 400/180;
+    gap: 5px;
+  }
+  :where(body:has(#exchange-home)) .mask_text_fade_out h2 {
+    font-size: clamp(44px, 4vw, 70px);
+  }
+}
+@media (max-width: 991px) {
+  :where(body:has(#exchange-home)) .circle-list-el-content {
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .circle-list-el-content p {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .reel {
+    padding-block: 60px;
+  }
+  :where(body:has(#exchange-home)) .line_box_container.text_box {
+    min-height: 128px;
+  }
+}
+:where(body:has(#exchange-home)) .ef-logo {
+  display: block;
+  width: 168px;
+  height: auto;
+  flex: none;
+}
+:where(body:has(#exchange-home)) .home-closing .brand {
+  background: white;
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+:where(body:has(#exchange-home)) .deskhead .ef-logo {
+  width: 104px;
+}
+@media (max-width: 800px) {
+  :where(body:has(#exchange-home)) .mast .ef-logo {
+    width: min(38vw, 143px);
+  }
+  :where(body:has(#exchange-home)) .deskhead .ef-logo {
+    width: 88px;
+  }
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(5.6vw, 8.3vh, 94px);
+}
+:where(body:has(#exchange-home)) .thread small {
+  margin-left: auto;
+}
+:where(body:has(#exchange-home)) .railitem:nth-child(3),
+:where(body:has(#exchange-home)) .railitem:hover {
+  color: var(--accent);
+  background: var(--wash);
+}
+:where(body:has(#exchange-home)) .walk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7%;
+}
+:where(body:has(#exchange-home)) .walk .blueprint {
+  background:
+    radial-gradient(ellipse at 97% 5%, #c5dcee, transparent 54%),
+    radial-gradient(ellipse at 5% 90%, #cde1f1, transparent 60%), #f4f8fc;
+  height: 590px;
+}
+:where(body:has(#exchange-home)) .walk .node > span {
+  background: var(--wash);
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .walk .node + .node {
+  margin-top: 24px;
+}
+:where(body:has(#exchange-home)) .walk .node + .node:before {
+  height: 24px;
+  top: -25px;
+  background: #69a4d4;
+}
+:where(body:has(#exchange-home)) .walk .node {
+  padding: 12px 17px;
+}
+:where(body:has(#exchange-home)) .walk .node.selected {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .scene h3 {
+  font-size: clamp(33px, 3.4vw, 54px);
+  margin: 16px 0;
+}
+:where(body:has(#exchange-home)) .scene p {
+  font-size: 18px;
+  color: var(--sub);
+}
+:where(body:has(#exchange-home)) .evidence {
+  padding: 24px;
+  margin: 22px 0;
+  line-height: 1.4;
+}
+:where(body:has(#exchange-home)) .evidence b {
+  font-size: 14px;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 5px;
+}
+:where(body:has(#exchange-home)) .evidence b:nth-of-type(2) {
+  margin-top: 17px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+:where(body:has(#exchange-home)) .scene .steps {
+  padding: 0;
+  border: none;
+}
+:where(body:has(#exchange-home)) .scene small {
+  color: var(--accent);
+}
+@media (max-width: 1000px) {
+  :where(body:has(#exchange-home)) .mast nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .walk .nodes {
+    width: 94%;
+  }
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .walk {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  :where(body:has(#exchange-home)) .walk .blueprint {
+    height: auto;
+    padding: 16px 8px;
+    border-radius: 16px;
+  }
+  :where(body:has(#exchange-home)) .walk .nodes {
+    display: flex;
+    justify-content: space-evenly;
+    width: 100%;
+  }
+  :where(body:has(#exchange-home)) .walk .node {
+    justify-content: center;
+    width: 16%;
+    padding: 9px 0;
+    border-radius: 12px;
+  }
+  :where(body:has(#exchange-home)) .walk .node + .node {
+    margin: 0 auto;
+  }
+  :where(body:has(#exchange-home)) .walk .node + .node:before {
+    left: -25%;
+    top: 50%;
+    height: 1px;
+    width: 25%;
+  }
+  :where(body:has(#exchange-home)) .walk .node i,
+  :where(body:has(#exchange-home)) .walk .node b {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  :where(body:has(#exchange-home)) .scene p {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .evidence {
+    font-size: 15px;
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(7vw, 6vh);
+  }
+}
+@media (max-width: 600px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9.7vw, 5.65svh);
+    text-wrap: balance;
+  }
+  :where(body:has(#exchange-home)) .front .thread .bubble {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  :where(body:has(#exchange-home)) .front .deskhead {
+    padding: 8px 12px;
+  }
+  :where(body:has(#exchange-home)) .buttons .action {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .thread small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 700px) {
+  :where(body:has(#exchange-home)) .front .railitem {
+    padding-block: 5px;
+  }
+  :where(body:has(#exchange-home)) .front .bubble {
+    padding-block: 6px;
+  }
+  :where(body:has(#exchange-home)) .front .deskhead {
+    padding-block: 6px;
+  }
+  :where(body:has(#exchange-home)) .front .panes > div {
+    padding-block: 9px;
+  }
+  :where(body:has(#exchange-home)) .front .panes .rail {
+    padding-block: 6px;
+  }
+}
+:where(body:has(#exchange-home)) .v0 .front h1 em {
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9vw, 5.2svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 em {
+    display: inline-block;
+    max-width: 8em;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    margin-bottom: 10px;
+  }
+  :where(body:has(#exchange-home)) .front {
+    gap: 2.5svh;
+  }
+}
+@media (max-width: 600px) and (max-height: 720px) {
+  :where(body:has(#exchange-home)) .front .deskhead {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .thread .bubble {
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    font-size: 13px;
+  }
+}
+:where(body:has(#exchange-home)) #journey {
+  padding-top: 40px;
+}
+:where(body:has(#exchange-home)) #journey > h2 {
+  font-size: clamp(36px, 4vw, 62px);
+  margin: 12px auto 26px;
+}
+:where(body:has(#exchange-home)) .walk .blueprint {
+  height: 530px;
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) #journey {
+    padding-top: 23px;
+  }
+  :where(body:has(#exchange-home)) #journey > h2 {
+    font-size: clamp(22px, 6.75vw, 38px);
+    margin: 9px auto 18px;
+  }
+  :where(body:has(#exchange-home)) .walk {
+    gap: 15px;
+  }
+  :where(body:has(#exchange-home)) .walk .blueprint {
+    height: auto;
+    padding: 10px 7px;
+  }
+  :where(body:has(#exchange-home)) .scene h3 {
+    margin: 9px 0;
+    font-size: 28px;
+  }
+  :where(body:has(#exchange-home)) .scene p {
+    font-size: 15px;
+    margin: 8px 0;
+  }
+  :where(body:has(#exchange-home)) .evidence {
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .evidence b:nth-of-type(2) {
+    margin-top: 12px;
+    padding-top: 11px;
+  }
+}
+:where(body:has(#exchange-home)) .start {
+  width: min(1090px, 91vw);
+}
+:where(body:has(#exchange-home)) .pick {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+:where(body:has(#exchange-home)) .entries {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+:where(body:has(#exchange-home)) .entry {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: clamp(16px, 2.5vh, 30px);
+  gap: 10px;
+  box-shadow: 0 8px 26px #2e61950b;
+  border: 1px solid #d7e7f4;
+  line-height: 1.35;
+}
+:where(body:has(#exchange-home)) .entry:hover,
+:where(body:has(#exchange-home)) .entry:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 10px 32px #2e619522;
+}
+:where(body:has(#exchange-home)) .entrytop {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+:where(body:has(#exchange-home)) .entrytop > span {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  background: var(--wash);
+  border-radius: 12px;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .entry small {
+  color: var(--accent);
+  font: 620 13px E4;
+  letter-spacing: 0;
+}
+:where(body:has(#exchange-home)) .entry strong {
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+}
+:where(body:has(#exchange-home)) .entry .q {
+  color: var(--sub);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+:where(body:has(#exchange-home)) .entry .link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+:where(body:has(#exchange-home)) .entry:last-child {
+  background: linear-gradient(135deg, #f7fafd, #ecf4fa);
+  border-color: #b2d0e9;
+}
+:where(body:has(#exchange-home)) .entry:last-child .entrytop > span {
+  background: var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) #detail h3 {
+  margin-top: 10px;
+}
+:where(body:has(#exchange-home)) #detail a {
+  margin-bottom: 0;
+}
+@media (max-width: 1000px) {
+  :where(body:has(#exchange-home)) .entry {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .entry .q {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .entries {
+    gap: 9px;
+  }
+  :where(body:has(#exchange-home)) .mast nav {
+    gap: 9px;
+  }
+  :where(body:has(#exchange-home)) .mast .action {
+    padding: 10px 13px;
+  }
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .front p br {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    max-width: 610px;
+    margin-inline: auto;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 em {
+    max-width: none;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .entries {
+    grid-template-columns: 1fr;
+  }
+  :where(body:has(#exchange-home)) .entry {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: center;
+    gap: 3px 9px;
+    padding: 13px;
+  }
+  :where(body:has(#exchange-home)) .entrytop {
+    display: contents;
+  }
+  :where(body:has(#exchange-home)) .entrytop > span {
+    grid-area: 1/1/3/2;
+    width: 34px;
+    height: 34px;
+  }
+  :where(body:has(#exchange-home)) .entry small {
+    grid-area: 1/3;
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .entry strong {
+    grid-area: 1/2;
+    font-size: 17px;
+  }
+  :where(body:has(#exchange-home)) .entry .q {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .entry .link {
+    grid-area: 2/2/3/4;
+    padding: 0;
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .link svg {
+    width: 15px;
+    height: 15px;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    font-size: 15px;
+    margin-bottom: 11px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(8.4vw, 5.1svh);
+  }
+  :where(body:has(#exchange-home)) .front p {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .mast .action {
+    font-size: 12px;
+  }
+}
+@media (max-height: 750px) and (min-width: 721px) {
+  :where(body:has(#exchange-home)) .front {
+    gap: 18px;
+  }
+  :where(body:has(#exchange-home)) .entry {
+    gap: 6px;
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .entry .link {
+    padding: 0;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    margin-bottom: 9px;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    display: none;
+  }
+}
+@media (max-height: 725px) and (max-width: 720px) {
+  :where(body:has(#exchange-home)) .entry {
+    padding: 8px;
+  }
+  :where(body:has(#exchange-home)) .entry strong {
+    font-size: 15px;
+  }
+  :where(body:has(#exchange-home)) .front p {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .front .tag {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front {
+    gap: 14px;
+  }
+  :where(body:has(#exchange-home)) .entry small {
+    font-size: 10px;
+  }
+}
+:where(body:has(#exchange-home)) .phase,
+:where(body:has(#exchange-home)) .explain {
+  display: block;
+  font: 550 15px/1.45 E4;
+  letter-spacing: 0.08em;
+  margin: 0 auto 20px;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .explain {
+  font: 450 clamp(16px, 1.4vw, 22px)/1.45 E4;
+  letter-spacing: -0.02em;
+  max-width: 590px;
+  color: inherit;
+  margin: 23px auto 0;
+}
+:where(body:has(#exchange-home)) .phasekey {
+  display: block;
+  font: 650 11px E4;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .walk .node b {
+  text-align: left;
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(5vw, 7.7vh, 90px);
+}
+:where(body:has(#exchange-home)) .v0 .front p {
+  text-wrap: balance;
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(8vw, 5svh);
+  }
+  :where(body:has(#exchange-home)) .front p br {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 em {
+    max-width: none;
+  }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(7.6vw, 4.5svh);
+  }
+}
+:where(body:has(#exchange-home)) .buckets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+:where(body:has(#exchange-home)) .bucket {
+  border-radius: 20px;
+  border: 1px solid #d7e7f4;
+  overflow: hidden;
+}
+:where(body:has(#exchange-home)) .bucketlead {
+  background: linear-gradient(155deg, #edf4fa, #fbfcff);
+  padding: 26px 24px;
+  min-height: 315px;
+}
+:where(body:has(#exchange-home)) .bucketname {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  font-weight: 650;
+}
+:where(body:has(#exchange-home)) .bucket h3 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  margin: 22px 0 14px;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .bucket p,
+:where(body:has(#exchange-home)) #reviews p {
+  color: var(--sub);
+  line-height: 1.5;
+}
+:where(body:has(#exchange-home)) .bucket .svc {
+  display: block;
+}
+:where(body:has(#exchange-home)) .bucket .svc details {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 15px 21px;
+}
+:where(body:has(#exchange-home)) .bucket summary strong {
+  font-weight: 610;
+}
+:where(body:has(#exchange-home)) .bucket .inside {
+  margin-top: 10px;
+}
+:where(body:has(#exchange-home)) .bucket ul {
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.5;
+}
+:where(body:has(#exchange-home)) .bucket li {
+  margin: 7px 0;
+}
+:where(body:has(#exchange-home)) .bucket li::marker,
+:where(body:has(#exchange-home)) .reviewlink {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) #expand {
+  display: block;
+  margin: 30px auto 0;
+}
+:where(body:has(#exchange-home)) .spokegroup {
+  display: block;
+  font: 600 12px E4;
+  letter-spacing: 0;
+  margin-bottom: 7px;
+}
+:where(body:has(#exchange-home)) #reviews {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 6%;
+  align-items: center;
+}
+:where(body:has(#exchange-home)) #reviews h2 {
+  margin: 20px 0;
+  font-size: clamp(36px, 4.2vw, 65px);
+}
+:where(body:has(#exchange-home)) .choices {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+:where(body:has(#exchange-home)) .choices button {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-size: 14px;
+  padding: 9px 14px;
+}
+:where(body:has(#exchange-home)) .choices button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) .reviewdesk {
+  background:
+    radial-gradient(#c2daee 1px, transparent 1px) 0 0/16px 16px,
+    linear-gradient(135deg, #edf4fa, #dbe9f5);
+  padding: 8%;
+  border-radius: 26px;
+}
+:where(body:has(#exchange-home)) .reviewdesk .app {
+  padding: 7%;
+}
+:where(body:has(#exchange-home)) .reviewtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .reviewtop span span {
+  color: #c4dcee;
+}
+:where(body:has(#exchange-home)) #feedback blockquote {
+  font: 550 23px/1.25 E4;
+  letter-spacing: -0.04em;
+  margin: 16px 0 22px;
+}
+:where(body:has(#exchange-home)) #feedback b {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 15px 0 4px;
+  color: var(--accent);
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) #feedback p {
+  margin: 0 0 14px;
+}
+@media (max-width: 1050px) {
+  :where(body:has(#exchange-home)) .bucketlead {
+    min-height: 355px;
+    padding: 21px 16px;
+  }
+  :where(body:has(#exchange-home)) .bucket .svc details {
+    padding: 13px;
+  }
+  :where(body:has(#exchange-home)) .bucket p,
+  :where(body:has(#exchange-home)) .bucket summary {
+    font-size: 15px;
+  }
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .buckets,
+  :where(body:has(#exchange-home)) #reviews {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  :where(body:has(#exchange-home)) .bucketlead {
+    min-height: auto;
+  }
+  :where(body:has(#exchange-home)) .bucket h3 {
+    margin: 10px 0;
+  }
+  :where(body:has(#exchange-home)) .reviewdesk {
+    padding: 5%;
+  }
+  :where(body:has(#exchange-home)) .choices button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  :where(body:has(#exchange-home)) #feedback blockquote {
+    font-size: 20px;
+  }
+}
+:where(body:has(#exchange-home)) #services {
+  padding-top: 40px;
+}
+:where(body:has(#exchange-home)) #services > h2 {
+  margin: 10px auto 18px;
+}
+:where(body:has(#exchange-home)) .markets,
+:where(body:has(#exchange-home)) .track,
+:where(body:has(#exchange-home)) .track button,
+:where(body:has(#exchange-home)) .replies,
+:where(body:has(#exchange-home)) .samplebar,
+:where(body:has(#exchange-home)) .ledger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+:where(body:has(#exchange-home)) .markets button,
+:where(body:has(#exchange-home)) .replies button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+  padding: 8px 15px;
+}
+:where(body:has(#exchange-home)) .markets button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+:where(body:has(#exchange-home)) .play {
+  max-width: 1120px;
+  margin: auto;
+}
+:where(body:has(#exchange-home)) .track {
+  margin-top: 25px;
+  gap: 0;
+}
+:where(body:has(#exchange-home)) .track button {
+  flex: 1;
+  padding: 15px 4px;
+  font-size: 19px;
+  font-weight: 590;
+  letter-spacing: -0.035em;
+  color: var(--sub);
+  border-bottom: 2px solid var(--line);
+}
+:where(body:has(#exchange-home)) .track button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: linear-gradient(white, var(--wash));
+}
+:where(body:has(#exchange-home)) .track button.passed {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .theatre {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  align-items: center;
+  background: #f6fafd;
+  border-radius: 0 0 26px 26px;
+  overflow: hidden;
+}
+:where(body:has(#exchange-home)) .briefing {
+  padding: 8%;
+}
+:where(body:has(#exchange-home)) .briefing small,
+:where(body:has(#exchange-home)) #artifact b {
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .briefing h3 {
+  font-size: clamp(32px, 3.3vw, 52px);
+  margin: 16px 0;
+}
+:where(body:has(#exchange-home)) .briefing p {
+  color: #535d73;
+  font-size: 17px;
+}
+:where(body:has(#exchange-home)) #tools {
+  margin-top: 23px;
+  font-size: 14px;
+  font-weight: 600;
+}
+:where(body:has(#exchange-home)) .preview {
+  background:
+    radial-gradient(#b7d3eb 1px, transparent 1px) 0 0/16px 16px,
+    linear-gradient(125deg, #edf4fa, #dbe9f5);
+  padding: 24px 8%;
+  display: grid;
+  align-items: center;
+  align-self: stretch;
+  min-height: 440px;
+}
+:where(body:has(#exchange-home)) .samplebar,
+:where(body:has(#exchange-home)) .ledger {
+  justify-content: space-between;
+}
+:where(body:has(#exchange-home)) .samplebar {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 21px;
+}
+:where(body:has(#exchange-home)) .samplebar .ef-logo {
+  width: 102px;
+}
+:where(body:has(#exchange-home)) .samplebar small {
+  font-size: 10px;
+}
+:where(body:has(#exchange-home)) #artifact {
+  padding: 20px 24px;
+  font-size: 15px;
+}
+:where(body:has(#exchange-home)) #artifact b {
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) #artifact p {
+  margin: 6px 0 12px;
+}
+:where(body:has(#exchange-home)) #artifact .quote,
+:where(body:has(#exchange-home)) .order {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  font-weight: 560;
+  margin: 9px 0 18px;
+}
+:where(body:has(#exchange-home)) .adblock {
+  padding: 16px;
+  background: #f5f9fc;
+  border-radius: 14px;
+}
+:where(body:has(#exchange-home)) #advance {
+  font-size: 14px;
+  padding: 11px 18px;
+  margin-top: 14px;
+}
+:where(body:has(#exchange-home)) .adblock #advance {
+  margin-top: 2px;
+}
+:where(body:has(#exchange-home)) .replies {
+  justify-content: flex-start;
+}
+:where(body:has(#exchange-home)) .replies button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+:where(body:has(#exchange-home)) .replies [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--wash);
+}
+:where(body:has(#exchange-home)) .ledger {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) #catalogue > summary {
+  cursor: pointer;
+  text-align: center;
+  margin: 22px auto;
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .theatre {
+    grid-template-columns: 1fr;
+  }
+  :where(body:has(#exchange-home)) .briefing {
+    padding: 20px;
+  }
+  :where(body:has(#exchange-home)) .briefing h3 {
+    font-size: 28px;
+    margin: 6px 0;
+  }
+  :where(body:has(#exchange-home)) .briefing p {
+    font-size: 14px;
+    margin: 0;
+  }
+  :where(body:has(#exchange-home)) .preview {
+    min-height: 0;
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .track button {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .track {
+    margin-top: 12px;
+  }
+  :where(body:has(#exchange-home)) #tools {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 550px) {
+  :where(body:has(#exchange-home)) #services {
+    padding-top: 18px;
+  }
+  :where(body:has(#exchange-home)) #services > h2 {
+    font-size: 7.3vw;
+  }
+  :where(body:has(#exchange-home)) .markets button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .markets {
+    gap: 4px;
+  }
+  :where(body:has(#exchange-home)) .track button {
+    font-size: 14px;
+    padding: 10px 0;
+    gap: 4px;
+  }
+  :where(body:has(#exchange-home)) .track svg {
+    width: 15px;
+  }
+  :where(body:has(#exchange-home)) .briefing small {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .briefing {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .briefing h3 {
+    font-size: 23px;
+  }
+  :where(body:has(#exchange-home)) .preview {
+    padding: 10px;
+  }
+  :where(body:has(#exchange-home)) .samplebar {
+    padding: 8px 13px;
+  }
+  :where(body:has(#exchange-home)) .samplebar .ef-logo {
+    width: 78px;
+  }
+  :where(body:has(#exchange-home)) .samplebar small {
+    font-size: 8px;
+  }
+  :where(body:has(#exchange-home)) #artifact {
+    padding: 14px;
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) #artifact .quote,
+  :where(body:has(#exchange-home)) .order {
+    font-size: 18px;
+  }
+  :where(body:has(#exchange-home)) .replies button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  :where(body:has(#exchange-home)) .adblock {
+    padding: 11px;
+  }
+  :where(body:has(#exchange-home)) .specimen {
+    min-width: 0;
+  }
+  :where(body:has(#exchange-home)) .ledger {
+    font-size: 12px;
+  }
+}
+:where(body:has(#exchange-home)) #estimate {
+  background: #f6f9fc;
+  gap: 5%;
+  padding-block: 52px;
+}
+:where(body:has(#exchange-home)) #estimate h2 {
+  font-size: clamp(36px, 4vw, 62px);
+  margin: 15px 0;
+}
+:where(body:has(#exchange-home)) .savings p {
+  color: #535d73;
+}
+:where(body:has(#exchange-home)) .filters,
+:where(body:has(#exchange-home)) .presets,
+:where(body:has(#exchange-home)) .counts,
+:where(body:has(#exchange-home)) .timepanel label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+:where(body:has(#exchange-home)) .filters {
+  justify-content: center;
+  margin: 0 0 24px;
+}
+:where(body:has(#exchange-home)) .filters button,
+:where(body:has(#exchange-home)) .presets button {
+  padding: 9px 16px;
+  border: 1px solid #cde0f1;
+  border-radius: 25px;
+  background: white;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .filters [aria-pressed="true"],
+:where(body:has(#exchange-home)) .presets [aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+:where(body:has(#exchange-home)) .presets {
+  margin: 19px 0;
+}
+:where(body:has(#exchange-home)) .timepanel {
+  background: var(--deep);
+  color: white;
+  border-radius: 20px;
+  padding: 26px;
+}
+:where(body:has(#exchange-home)) .timepanel small {
+  color: #c7ddef;
+}
+:where(body:has(#exchange-home)) .timepanel output {
+  color: white;
+  font-size: clamp(42px, 4.8vw, 74px);
+  padding: 0;
+  border: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+:where(body:has(#exchange-home)) .timebar {
+  background: #394567;
+  height: 9px;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+:where(body:has(#exchange-home)) .timebar div {
+  background: #83b4dc;
+  border-radius: inherit;
+  height: 100%;
+}
+:where(body:has(#exchange-home)) .counts,
+:where(body:has(#exchange-home)) .timepanel label {
+  justify-content: space-between;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .timepanel label {
+  margin: 23px 0 10px;
+  font-size: 16px;
+}
+:where(body:has(#exchange-home)) .timepanel input {
+  display: block;
+  width: 100%;
+  accent-color: #83b4dc;
+  cursor: pointer;
+}
+:where(body:has(#exchange-home)) .timepanel .counts {
+  color: #c7ddef;
+  font-size: 13px;
+}
+:where(body:has(#exchange-home)) .fine {
+  font-size: 13px;
+  margin-top: 14px;
+}
+:where(body:has(#exchange-home)) .tasklist {
+  padding: 14px 27px 24px;
+}
+:where(body:has(#exchange-home)) .task {
+  display: grid;
+  grid-template-columns: 1fr 85px 70px;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+:where(body:has(#exchange-home)) .task strong {
+  font-size: 13px;
+  color: var(--sub);
+}
+:where(body:has(#exchange-home)) .task input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #cde0f1;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  text-align: center;
+}
+:where(body:has(#exchange-home)) .task span,
+:where(body:has(#exchange-home)) .task strong:last-child {
+  text-align: right;
+}
+:where(body:has(#exchange-home)) .task span {
+  color: var(--accent);
+  font-weight: 650;
+}
+:where(body:has(#exchange-home)) .tasklist .counts {
+  margin-top: 18px;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .proof a[hidden] {
+  display: none;
+}
+:where(body:has(#exchange-home)) .proof a {
+  gap: 7px;
+}
+:where(body:has(#exchange-home)) .proof strong {
+  font-size: clamp(42px, 4.5vw, 72px);
+  color: var(--accent);
+  line-height: 1.1;
+}
+:where(body:has(#exchange-home)) .proof a span {
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: auto;
+  padding-top: 18px;
+}
+:where(body:has(#exchange-home)) .proof small {
+  letter-spacing: 0;
+}
+:where(body:has(#exchange-home)) #results {
+  padding-top: 48px;
+}
+@media (max-width: 1000px) {
+  :where(body:has(#exchange-home)) #estimate {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  :where(body:has(#exchange-home)) .tasklist {
+    padding: 12px 16px 20px;
+  }
+  :where(body:has(#exchange-home)) .task {
+    grid-template-columns: 1fr 68px 53px;
+    gap: 7px;
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .task strong {
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .filters button,
+  :where(body:has(#exchange-home)) .presets button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  :where(body:has(#exchange-home)) .timepanel {
+    padding: 18px;
+  }
+  :where(body:has(#exchange-home)) .markets {
+    flex-wrap: wrap;
+  }
+  :where(body:has(#exchange-home)) .proof a {
+    padding: 20px;
+  }
+}
+@media (max-width: 500px) {
+  :where(body:has(#exchange-home)) .markets button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  :where(body:has(#exchange-home)) .buttons {
+    gap: 5px;
+  }
+  :where(body:has(#exchange-home)) .buttons .action {
+    padding: 11px 10px;
+  }
+  :where(body:has(#exchange-home)) .proof strong {
+    margin-top: 10px;
+  }
+  :where(body:has(#exchange-home)) .timepanel label {
+    font-size: 14px;
+  }
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(6.3vw, 8.8vh, 102px);
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(10vw, 6svh);
+  }
+}
+@media (max-height: 520px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(7vw, 9vh);
+  }
+}
+body:has(#exchange-home).continue #more {
+  background: transparent;
+}
+body:has(#exchange-home).continue .rotator_section {
+  z-index: 5 !important;
+  background: white;
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none;
+}
+body:has(#exchange-home).continue
+  .rotator_section
+  :is(
+    .init_lines_container,
+    .circle-background,
+    .circle-list-container,
+    .circle_mask,
+    .circle_mask_light,
+    .rect_mask,
+    .circle_mask_red,
+    .center_circle
+  ) {
+  display: none !important;
+}
+body:has(#exchange-home).continue .rotator_section .circle-section-container {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  opacity: var(--orbitAlpha) !important;
+  visibility: visible !important;
+  display: block !important;
+}
+body:has(#exchange-home).continue
+  .rotator_section
+  :is(.circle-section, .init-circle-section) {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  margin: 0 !important;
+  width: var(--diam) !important;
+  height: var(--diam) !important;
+  transform-origin: center !important;
+  opacity: 1 !important;
+  display: flex !important;
+  visibility: visible !important;
+  background: none !important;
+  transform: var(--orbitA) !important;
+}
+body:has(#exchange-home).continue .rotator_section .init-circle-section {
+  transform: var(--orbitB) !important;
+}
+body:has(#exchange-home).continue
+  .rotator_section
+  :is(
+    .circumference,
+    .init-circle-section-inner,
+    .circle_orbit_container,
+    .circle_orbit_element
+  ) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+body:has(#exchange-home).continue
+  .rotator_section
+  :is(.circumference, .init-circle-section-inner) {
+  border: 1px solid #2e619540 !important;
+  background: none !important;
+  transform: none !important;
+}
+body:has(#exchange-home).continue .rotator_section .circle_orbit_element {
+  background: var(--accent) !important;
+  filter: blur(2px);
+  width: 15px;
+  height: 15px;
+  left: -7px;
+}
+body:has(#exchange-home).continue .init-circle-section .circle_orbit_container {
+  animation-direction: reverse;
+}
+body:has(#exchange-home).continue .v0 #software,
+:where(body:has(#exchange-home)) .v0.continue #software,
+body:has(#exchange-home).continue #estimate {
+  background: rgba(229, 242, 249, 0.45);
+}
+:where(body:has(#exchange-home)) #more .mode article,
+:where(body:has(#exchange-home)) #more .proof a {
+  background: white;
+}
+:where(body:has(#exchange-home)) #more .proof a:hover {
+  background: var(--wash);
+}
+:where(body:has(#exchange-home)) #more .block,
+:where(body:has(#exchange-home)) #more .home-closing {
+  overflow: clip;
+}
+:where(body:has(#exchange-home)) #more .moving {
+  translate: var(--dx, 0) var(--dy, 0);
+  scale: var(--zoom, 1);
+  opacity: var(--reveal, 1);
+}
+:where(body:has(#exchange-home)) #more .home-closing {
+  isolation: isolate;
+  position: relative;
+}
+:where(body:has(#exchange-home)) #more .home-closing:before,
+:where(body:has(#exchange-home)) #more .home-closing:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  aspect-ratio: 1;
+  width: 90vw;
+  border: 1px solid #accde755;
+  border-radius: 100%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--end, 1));
+}
+:where(body:has(#exchange-home)) #more .home-closing:after {
+  width: 65vw;
+  background: #2e619522;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body:has(#exchange-home)) #more .moving {
+    translate: none;
+    scale: 1;
+    opacity: 1;
+  }
+  :where(body:has(#exchange-home)) #more * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:where(body:has(#exchange-home)) #more {
+  overflow: clip;
+}
+:where(body:has(#exchange-home)) .intersection_triggger {
+  overflow-x: clip;
+}
+@media (min-width: 992px) {
+  :where(body:has(#exchange-home)) .advrow {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 3%;
+  }
+  :where(body:has(#exchange-home)) .advrow .adv_box {
+    justify-content: center;
+  }
+  :where(body:has(#exchange-home)) .advrow .adv_box:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :where(body:has(#exchange-home)) .intersection_section .text-zoom-in-first {
+    max-width: 58vw;
+    margin-inline: auto;
+  }
+}
+:where(body:has(#exchange-home)) .front {
+  position: relative;
+  isolation: isolate;
+}
+@keyframes circuit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(6.95vw, 9.65vh, 112px);
+  font-weight: 565;
+  letter-spacing: -0.078em;
+}
+:where(body:has(#exchange-home)) .v0 .front p {
+  font-size: clamp(16px, 1.35vw, 21px);
+  color: #485367;
+}
+:where(body:has(#exchange-home)) .front .buttons .primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 6px 16px #2e619522;
+}
+:where(body:has(#exchange-home)) .front .buttons .primary:hover {
+  background: var(--deep);
+}
+:where(body:has(#exchange-home)) .pick {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-transform: uppercase;
+  font: 600 11px E4;
+  letter-spacing: 0.14em;
+  color: #556380;
+}
+:where(body:has(#exchange-home)) .pick:before,
+:where(body:has(#exchange-home)) .pick:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+:where(body:has(#exchange-home)) .entrytop > span,
+:where(body:has(#exchange-home)) .entry:last-child .entrytop > span {
+  background: none;
+}
+:where(body:has(#exchange-home)) .entrytop .motif {
+  width: 50px;
+  height: 50px;
+}
+:where(body:has(#exchange-home)) .entrytop small {
+  padding: 4px 9px;
+  background: var(--wash);
+  border-radius: 8px;
+  font-size: 12px;
+}
+:where(body:has(#exchange-home)) .entry:last-child .entrytop small {
+  background: var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) .entry {
+  gap: 8px;
+  padding: clamp(16px, 2.3vh, 27px);
+  transition:
+    transform 0.24s,
+    box-shadow 0.24s;
+}
+:where(body:has(#exchange-home)) .entry:hover {
+  transform: translateY(-4px);
+}
+:where(body:has(#exchange-home)) .entry .link {
+  padding-top: 6px;
+}
+:where(body:has(#exchange-home)) #trace {
+  margin-top: 20px;
+  border-top: 1px solid #d5e6f3;
+  padding-top: 14px;
+}
+:where(body:has(#exchange-home)) #trace > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px 83px 1fr;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.3;
+  gap: 6px;
+  padding: 7px 0;
+}
+:where(body:has(#exchange-home)) #trace i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px #d7e7f4;
+}
+:where(body:has(#exchange-home)) #trace > div:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: calc(50% + 6px);
+  height: calc(100% - 12px);
+  width: 1px;
+  background: #93bee0;
+}
+:where(body:has(#exchange-home)) #trace .pending {
+  color: #606d81;
+}
+:where(body:has(#exchange-home)) #trace .pending i {
+  background: white;
+  box-shadow: 0 0 0 2px #c3dbee;
+}
+:where(body:has(#exchange-home)) #trace strong {
+  font-weight: 580;
+  text-align: right;
+}
+:where(body:has(#exchange-home)) #trace .wired strong {
+  color: #2e6195;
+}
+:where(body:has(#exchange-home)) .briefing {
+  padding: 6% 8%;
+}
+:where(body:has(#exchange-home)) .briefing h3 {
+  font-size: clamp(30px, 3vw, 44px);
+  margin: 10px 0;
+}
+:where(body:has(#exchange-home)) #tools {
+  display: none;
+}
+:where(body:has(#exchange-home)) .preview {
+  background:
+    radial-gradient(#8ebbdf75 0.8px, transparent 1px) 0 0/15px 15px,
+    radial-gradient(ellipse at 30% 10%, #f3f8fc, transparent 60%),
+    linear-gradient(130deg, #d9e8f4, #bad5eb);
+}
+:where(body:has(#exchange-home)) .specimen {
+  box-shadow:
+    0 15px 44px #2e619520,
+    0 0 0 5px #ffffff50;
+}
+:where(body:has(#exchange-home)) .dialrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+:where(body:has(#exchange-home)) .dialrow > div {
+  min-width: 0;
+}
+:where(body:has(#exchange-home)) .dial {
+  width: 30%;
+  flex: none;
+}
+:where(body:has(#exchange-home)) #arc,
+:where(body:has(#exchange-home)) .task label:after {
+  transition:
+    stroke-dasharray 0.32s,
+    width 0.25s;
+}
+:where(body:has(#exchange-home)) #days {
+  color: #c3dbee;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .timepanel {
+  background: radial-gradient(ellipse at 95% 0, #2e6195, #1a3561 70%);
+}
+:where(body:has(#exchange-home)) .timepanel output {
+  font-size: clamp(40px, 4vw, 68px);
+  font-variant-numeric: tabular-nums;
+}
+:where(body:has(#exchange-home)) .task label:after {
+  content: "";
+  display: block;
+  background: var(--accent);
+  width: var(--share);
+  height: 3px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+:where(body:has(#exchange-home)) #results > h2 {
+  max-width: 800px;
+}
+:where(body:has(#exchange-home)) .proof {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:where(body:has(#exchange-home)) #more .proof a {
+  padding: 24px;
+  justify-content: flex-start;
+  overflow: hidden;
+  position: relative;
+}
+:where(body:has(#exchange-home)) #more .proof a.feature {
+  grid-column: span 2;
+  background:
+    radial-gradient(circle at 90% 135%, #418cc9, transparent 60%), var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) .proof a.feature:before,
+:where(body:has(#exchange-home)) .proof a.feature:after {
+  content: "";
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff50;
+  right: -20%;
+  top: -30%;
+  pointer-events: none;
+}
+:where(body:has(#exchange-home)) .proof a.feature:after {
+  top: 16%;
+  right: -7%;
+}
+:where(body:has(#exchange-home)) .proof a.feature strong,
+:where(body:has(#exchange-home)) .proof a.feature p,
+:where(body:has(#exchange-home)) .proof a.feature small,
+:where(body:has(#exchange-home)) .proof a.feature span {
+  color: white;
+}
+:where(body:has(#exchange-home)) .proof strong {
+  font-size: clamp(36px, 4.2vw, 67px);
+  margin-top: 22px;
+}
+:where(body:has(#exchange-home)) .proof a.feature strong {
+  font-size: clamp(48px, 6vw, 96px);
+}
+:where(body:has(#exchange-home)) .proof a span {
+  font-weight: 560;
+}
+:where(body:has(#exchange-home)) .proof a:hover b {
+  text-decoration: underline;
+}
+:where(body:has(#exchange-home)) .proof a:not(.feature):hover {
+  border-color: var(--accent);
+}
+:where(body:has(#exchange-home))
+  .proof:not(:has(a[hidden]))
+  a:is(:nth-child(4), :nth-child(9)) {
+  grid-column: span 2;
+}
+@media (max-width: 1150px) {
+  :where(body:has(#exchange-home)) .proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(body:has(#exchange-home))
+    .proof:not(:has(a[hidden]))
+    a:is(:nth-child(4), :nth-child(9)) {
+    grid-column: auto;
+  }
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(10vw, 6.2svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 15px;
+  }
+  :where(body:has(#exchange-home)) .briefing {
+    padding: 15px;
+  }
+  :where(body:has(#exchange-home)) .briefing h3 {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+  :where(body:has(#exchange-home)) #trace {
+    margin-top: 8px;
+    padding-top: 7px;
+  }
+  :where(body:has(#exchange-home)) #trace > div {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) #trace > div.wired:not(:has(+ .wired)) {
+    display: grid;
+  }
+  :where(body:has(#exchange-home)) #trace > div:after {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .entry {
+    padding: 12px;
+    gap: 3px 9px;
+  }
+  :where(body:has(#exchange-home)) .entrytop .motif {
+    width: 35px;
+    height: 35px;
+  }
+  :where(body:has(#exchange-home)) .entrytop small {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  :where(body:has(#exchange-home)) .entry .link {
+    padding-top: 0;
+  }
+  :where(body:has(#exchange-home)) .proof {
+    grid-template-columns: 1fr;
+  }
+  :where(body:has(#exchange-home)) #more .proof a.feature {
+    grid-column: auto;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    font-size: 10px;
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .entry strong {
+    font-size: 16px;
+  }
+}
+@media (max-height: 755px) {
+  :where(body:has(#exchange-home)) .entry {
+    padding: 12px;
+  }
+  :where(body:has(#exchange-home)) .entrytop .motif {
+    height: 34px;
+    width: 34px;
+  }
+}
+@media (max-height: 720px) and (max-width: 720px) {
+  :where(body:has(#exchange-home)) .entry {
+    padding: 7px;
+  }
+  :where(body:has(#exchange-home)) .entry strong {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body:has(#exchange-home)) .entry:hover {
+    transform: none;
+  }
+  :where(body:has(#exchange-home)) .entry {
+    transition: none;
+  }
+}
+
+:where(body:has(#exchange-home)) #hours {
+  font-size: clamp(34px, 3.65vw, 65px);
+}
+:where(body:has(#exchange-home)) #days {
+  font-variant-numeric: tabular-nums;
+}
+:where(body:has(#exchange-home)) #services .track {
+  position: relative;
+}
+:where(body:has(#exchange-home)) .track:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  width: 33.333%;
+  transform: translateX(var(--step, 0%));
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:where(body:has(#exchange-home)) #services .track button {
+  border-color: var(--line);
+}
+:where(body:has(#exchange-home))
+  #services
+  .track:has([data-track="1"][aria-pressed="true"]) {
+  --step: 100%;
+}
+:where(body:has(#exchange-home))
+  #services
+  .track:has([data-track="2"][aria-pressed="true"]) {
+  --step: 200%;
+}
+@media (min-width: 1151px) and (max-width: 1290px) {
+  :where(body:has(#exchange-home)) .proof strong {
+    font-size: 3.7vw;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .entry .link,
+  :where(body:has(#exchange-home)) .entry .q {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .entrytop small {
+    font-size: 10px;
+  }
+  :where(body:has(#exchange-home)) .task input {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .filters button,
+  :where(body:has(#exchange-home)) .presets button,
+  :where(body:has(#exchange-home)) .markets button,
+  :where(body:has(#exchange-home)) .replies button {
+    min-height: 36px;
+  }
+  :where(body:has(#exchange-home)) .tasklist {
+    padding-inline: 13px;
+  }
+  :where(body:has(#exchange-home)) .markets {
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  :where(body:has(#exchange-home)) .entry strong {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .entrytop small {
+    font-size: 9px;
+  }
+  :where(body:has(#exchange-home)) .entry {
+    padding-inline: 7px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .timepanel small {
+    font-size: 9px;
+  }
+  :where(body:has(#exchange-home)) .markets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body:has(#exchange-home)) #more .track:after {
+    transition: none;
+  }
+}
+body:has(#exchange-home) {
+  --micro: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --lineblue: #d4e5f3;
+  --shadow: 0 16px 40px -18px #2e619536, 0 2px 5px #2e619508;
+  --swift: cubic-bezier(0.22, 0.74, 0.2, 1);
+}
+:where(body:has(#exchange-home)) .v0 .front {
+  width: min(100%, 1510px);
+  padding: 86px 6% 22px;
+  gap: clamp(16px, 3vh, 45px);
+}
+:where(body:has(#exchange-home)) .intro {
+  width: 100%;
+  max-width: 1100px;
+  isolation: isolate;
+}
+:where(body:has(#exchange-home)) .intro .center {
+  text-align: center;
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(6.15vw, 9.25vh, 96px);
+  letter-spacing: -0.074em;
+  line-height: 1.01;
+  font-weight: 550;
+}
+:where(body:has(#exchange-home)) .front h1 em {
+  display: inline-block;
+  letter-spacing: -0.078em;
+}
+:where(body:has(#exchange-home)) .v0 .front p {
+  margin: 2.2vh 0 0;
+  font-size: clamp(16px, 1.32vw, 21px);
+  max-width: 26em;
+  line-height: 1.46;
+  text-wrap: pretty;
+}
+:where(body:has(#exchange-home)) .front .buttons {
+  justify-content: center;
+  margin-top: 3vh;
+}
+
+:where(body:has(#exchange-home)) .front .start {
+  width: 100%;
+  max-width: 1260px;
+}
+:where(body:has(#exchange-home)) .pick {
+  justify-content: flex-start;
+  margin-bottom: 13px;
+}
+:where(body:has(#exchange-home)) .pick:before {
+  display: none;
+}
+:where(body:has(#exchange-home)) .entry {
+  border-color: var(--lineblue);
+  box-shadow: 0 6px 20px #2e619506;
+}
+:where(body:has(#exchange-home)) .entry:hover {
+  box-shadow: var(--shadow);
+}
+:where(body:has(#exchange-home)) .entry strong {
+  font-size: clamp(19px, 1.48vw, 25px);
+}
+:where(body:has(#exchange-home)) .entry .q {
+  font-size: clamp(14px, 1.03vw, 16px);
+}
+:where(body:has(#exchange-home)) .entry .link {
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+:where(body:has(#exchange-home)) .entrytop small {
+  letter-spacing: 0.02em;
+}
+:where(body:has(#exchange-home)) .entry:last-child {
+  background: linear-gradient(130deg, #f1f6fb, #e7f1f8);
+}
+@media (max-height: 780px) and (min-width: 901px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 80px;
+    gap: 2vh;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    gap: 5px;
+    padding: 13px 18px;
+  }
+  :where(body:has(#exchange-home)) .entry .link {
+    padding-top: 3px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    margin-bottom: 9px;
+  }
+}
+@media (min-width: 901px) and (max-height: 675px) {
+  :where(body:has(#exchange-home)) .front .entry .q,
+  :where(body:has(#exchange-home)) .front .pick {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: 8.6vh;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 9px 14px;
+  }
+}
+@media (max-width: 1000px) {
+  :where(body:has(#exchange-home)) .buttons .action {
+    font-size: 13px;
+    padding: 13px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    gap: 7px;
+  }
+  :where(body:has(#exchange-home)) .entry .link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 900px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding: 68px 5% 14px;
+    gap: 15px;
+  }
+  :where(body:has(#exchange-home)) .intro {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .intro .center {
+    text-align: center;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    justify-content: center;
+    margin-top: 14px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9.9vw, 6.2svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 15px;
+    max-width: 33em;
+    margin: 10px auto 0;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 10px;
+    gap: 4px;
+  }
+  :where(body:has(#exchange-home)) .front .q {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    margin-bottom: 7px;
+  }
+  :where(body:has(#exchange-home)) .entry strong {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link svg {
+    width: 14px;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .front .start {
+    max-width: 490px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    grid-template-columns: 35px auto 1fr;
+    gap: 2px 9px;
+    min-height: 53px;
+    padding: 7px 10px;
+  }
+  :where(body:has(#exchange-home)) .front .entry small {
+    justify-self: end;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    padding-top: 0;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  :where(body:has(#exchange-home)) .front .entries {
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(10.25vw, 5.3svh);
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    font-size: 12px;
+    padding: 11px 13px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  :where(body:has(#exchange-home)) .front .pick {
+    font-size: 9px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 13px;
+  }
+  :where(body:has(#exchange-home)) .intro {
+    gap: 9px;
+  }
+}
+@media (max-width: 720px) and (max-height: 770px) {
+  :where(body:has(#exchange-home)) .front .entry {
+    min-height: 45px;
+    padding-block: 4px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    padding: 9px;
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .front .pick {
+    display: none;
+  }
+}
+@media (max-height: 590px) {
+  :where(body:has(#exchange-home)) .intro {
+    display: block;
+  }
+  :where(body:has(#exchange-home)) .intro .center {
+    text-align: center;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(7vw, 7.5svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .intro .buttons {
+    justify-content: center;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link,
+  :where(body:has(#exchange-home)) .front .entry .q {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .entrytop > span {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px;
+    min-height: 0;
+  }
+  :where(body:has(#exchange-home)) .entrytop {
+    display: contents;
+  }
+  :where(body:has(#exchange-home)) .entrytop small {
+    order: 2;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .pick {
+    display: none;
+  }
+}
+
+/* Offer previews and the closing invitation */
+:where(body:has(#exchange-home)) small,
+:where(body:has(#exchange-home)) #job,
+:where(body:has(#exchange-home)) .phasekey,
+:where(body:has(#exchange-home)) .pick {
+  font-family: var(--micro);
+}
+:where(body:has(#exchange-home)) dialog {
+  padding: 24px 30px 26px;
+  max-height: 90svh;
+  overscroll-behavior: contain;
+  box-shadow: 0 32px 120px #1a356130;
+  border: 0;
+}
+:where(body:has(#exchange-home)) dialog form {
+  float: none;
+  height: 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+}
+:where(body:has(#exchange-home)) dialog form button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--lineblue);
+  background: white;
+  margin-right: -10px;
+  margin-top: -6px;
+}
+:where(body:has(#exchange-home)) dialog form svg {
+  width: 18px;
+  height: 18px;
+}
+:where(body:has(#exchange-home)) dialog #modal-title {
+  font-size: clamp(25px, 3vw, 36px);
+  margin: 8px 26px 0 0;
+}
+:where(body:has(#exchange-home)) #detail .offer-sheet {
+  text-align: center;
+}
+:where(body:has(#exchange-home)) .offer-sheet > small {
+  display: inline-block;
+  background: var(--wash);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-weight: 620;
+  color: #2e6195;
+}
+:where(body:has(#exchange-home)) .offer-sheet #modal-title {
+  margin: 10px auto 0;
+  max-width: 98%;
+}
+:where(body:has(#exchange-home)) .offer-sheet > p {
+  font-size: 16px;
+  max-width: 380px;
+  margin: 10px auto 18px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .illustration {
+  position: relative;
+  background:
+    radial-gradient(#7eb1da57 0.85px, transparent 1px) 0 0/15px 15px,
+    linear-gradient(160deg, #f4f8fc, #e0ecf6);
+  border-radius: 17px;
+  isolation: isolate;
+  padding: 24px 12%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+:where(body:has(#exchange-home)) .illustration:before,
+:where(body:has(#exchange-home)) .callmap:before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 13% 6%;
+  border: 1px dashed #8ebbdf;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+  z-index: -1;
+}
+:where(body:has(#exchange-home)) .floatmark,
+:where(body:has(#exchange-home)) .floatcheck,
+:where(body:has(#exchange-home)) .callmap > span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 13%;
+  left: 6.2%;
+  width: 13%;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 26%;
+  border: 1px solid #c3dbee;
+  transform: rotate(-10deg);
+  box-shadow:
+    0 3px 0 #bed8ec,
+    0 10px 18px #2e61951c;
+}
+:where(body:has(#exchange-home)) .floatmark .motif {
+  width: 78%;
+  height: 78%;
+}
+:where(body:has(#exchange-home)) .floatcheck,
+:where(body:has(#exchange-home)) .callmap > span:last-child {
+  top: auto;
+  left: auto;
+  bottom: 13%;
+  right: 8%;
+  width: 10%;
+  background: var(--accent);
+  color: white;
+  box-shadow:
+    0 3px 0 #2e6195,
+    0 8px 18px #2e619526;
+  transform: rotate(11deg);
+  font-size: 23px;
+}
+:where(body:has(#exchange-home)) .report,
+:where(body:has(#exchange-home)) .callmap > div {
+  width: 100%;
+  background: white;
+  box-shadow: var(--shadow);
+  border: 1px solid #d7e7f4;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px 11%;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  gap: 6px;
+}
+:where(body:has(#exchange-home)) .report small,
+:where(body:has(#exchange-home)) .callmap b {
+  font: 600 10px/1.4 var(--micro);
+  letter-spacing: 0.06em;
+  color: #418cc9;
+  text-transform: uppercase;
+}
+:where(body:has(#exchange-home)) .report .query {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+:where(body:has(#exchange-home)) .report .finding {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+:where(body:has(#exchange-home)) .finding strong,
+:where(body:has(#exchange-home)) .report .fix,
+:where(body:has(#exchange-home)) .report b {
+  color: #2e6195;
+}
+:where(body:has(#exchange-home)) .report .fix {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 540;
+}
+:where(body:has(#exchange-home)) .report .before {
+  text-decoration: line-through;
+  color: #6a7286;
+  font-size: 13px;
+}
+:where(body:has(#exchange-home)) .report .rewrite {
+  font-size: 22px;
+  font-weight: 580;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+}
+:where(body:has(#exchange-home)) .report .mini-action {
+  padding: 6px 12px;
+  font-weight: 560;
+  border-radius: 50px;
+  background: var(--wash);
+  color: #2e6195;
+  font-size: 13px;
+}
+:where(body:has(#exchange-home)) .milestone {
+  display: grid;
+  grid-template-columns: 48px 10px 1fr;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.3;
+  min-height: 34px;
+}
+:where(body:has(#exchange-home)) .milestone b {
+  font-size: 13px;
+}
+:where(body:has(#exchange-home)) .milestone i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--wash);
+  position: relative;
+}
+:where(body:has(#exchange-home)) .milestone:not(:last-child) i:after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  height: 29px;
+  width: 1px;
+  left: 3px;
+  background: #a2c7e5;
+}
+:where(body:has(#exchange-home)) .offer-sheet ul,
+:where(body:has(#exchange-home)) .callmap ul {
+  display: grid;
+  text-align: left;
+  list-style: none;
+  margin: 18px 0;
+  padding-inline: 8px;
+  gap: 9px;
+  font-size: 15px;
+  line-height: 1.36;
+}
+:where(body:has(#exchange-home)) .offer-sheet li,
+:where(body:has(#exchange-home)) .callmap li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+:where(body:has(#exchange-home)) .offer-sheet li:before,
+:where(body:has(#exchange-home)) .callmap li:before {
+  content: "✓";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 750;
+}
+:where(body:has(#exchange-home)) #detail .offer-sheet .action {
+  width: 100%;
+  background: var(--accent);
+  color: white;
+  margin: 18px auto 12px;
+}
+:where(body:has(#exchange-home)) #detail .offer-sheet .action:hover {
+  background: var(--deep);
+}
+:where(body:has(#exchange-home)) .reassure {
+  display: block;
+  color: #586175;
+  font-size: 13px;
+}
+:where(body:has(#exchange-home)) #detail .reassure a {
+  color: #2e6195;
+  font-weight: 560;
+  display: inline;
+  margin: 0;
+}
+:where(body:has(#exchange-home)) .reassure a:hover {
+  text-decoration: underline;
+}
+:where(body:has(#exchange-home)) .v0 .home-closing h2 {
+  margin-bottom: 20px;
+}
+:where(body:has(#exchange-home)) .v0 .home-closing p {
+  max-width: 560px;
+  margin-bottom: 0;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .callmap {
+  isolation: isolate;
+  width: min(100%, 540px);
+  padding: 34px 14%;
+  padding-inline: min(12%, 78px);
+  margin: 0 auto 4px;
+  position: relative;
+}
+:where(body:has(#exchange-home)) .callmap:before {
+  inset: 13% 3%;
+  border-color: #bbd6ec80;
+}
+:where(body:has(#exchange-home)) .callmap > div {
+  padding: 22px 12%;
+  color: var(--ink);
+  background: linear-gradient(120deg, #fff, #f5f9fc);
+}
+:where(body:has(#exchange-home)) .callmap ul {
+  margin: 5px 0 0;
+  padding: 0;
+}
+:where(body:has(#exchange-home)) .callmap > span {
+  width: 14%;
+  left: 4%;
+  top: 24%;
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) .callmap > span:last-child {
+  right: 7%;
+  width: 12%;
+  bottom: 19%;
+}
+:where(body:has(#exchange-home)) .callmap svg {
+  width: 50%;
+  height: 50%;
+}
+:where(body:has(#exchange-home)) .next-contact {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #c6dcef;
+}
+@media (max-width: 600px) {
+  :where(body:has(#exchange-home)) dialog {
+    width: 94vw;
+    padding: 18px;
+    max-height: 92svh;
+  }
+  :where(body:has(#exchange-home)) .offer-sheet #modal-title {
+    font-size: 25px;
+  }
+  :where(body:has(#exchange-home)) dialog form button {
+    margin-right: -4px;
+    margin-top: -4px;
+  }
+  :where(body:has(#exchange-home)) .offer-sheet > p {
+    font-size: 14px;
+    margin-bottom: 13px;
+  }
+  :where(body:has(#exchange-home)) .illustration {
+    padding: 18px 7%;
+  }
+  :where(body:has(#exchange-home)) .floatmark {
+    left: 2.5%;
+  }
+  :where(body:has(#exchange-home)) .floatcheck {
+    right: 3%;
+    font-size: 15px;
+  }
+  :where(body:has(#exchange-home)) .report {
+    font-size: 13px;
+    gap: 5px;
+    padding: 13px 10%;
+  }
+  :where(body:has(#exchange-home)) .report .query,
+  :where(body:has(#exchange-home)) .report .rewrite {
+    font-size: 17px;
+  }
+  :where(body:has(#exchange-home)) .report .finding,
+  :where(body:has(#exchange-home)) .report .fix,
+  :where(body:has(#exchange-home)) .report .before,
+  :where(body:has(#exchange-home)) .report .mini-action {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .offer-sheet ul,
+  :where(body:has(#exchange-home)) .callmap ul {
+    font-size: 14px;
+    margin: 14px 0;
+    padding: 0;
+  }
+  :where(body:has(#exchange-home)) .milestone {
+    grid-template-columns: 41px 8px 1fr;
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .milestone b {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .callmap {
+    padding: 28px 7%;
+  }
+  :where(body:has(#exchange-home)) .callmap > span {
+    left: 0;
+  }
+  :where(body:has(#exchange-home)) .callmap > span:last-child {
+    right: 0;
+  }
+  :where(body:has(#exchange-home)) .callmap > div {
+    padding: 16px 10%;
+  }
+  :where(body:has(#exchange-home)) .callmap ul {
+    margin: 0;
+  }
+}
+@media (max-width: 375px) {
+  :where(body:has(#exchange-home)) .callmap ul,
+  :where(body:has(#exchange-home)) .offer-sheet ul {
+    font-size: 13px;
+  }
+  :where(body:has(#exchange-home)) .report small {
+    font-size: 9px;
+  }
+  :where(body:has(#exchange-home)) .milestone {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .illustration {
+    padding-inline: 3%;
+  }
+  :where(body:has(#exchange-home)) .floatmark {
+    top: 2%;
+    left: 0;
+    width: 10%;
+  }
+  :where(body:has(#exchange-home)) .floatcheck {
+    bottom: 6%;
+    right: 1%;
+    width: 8%;
+  }
+  :where(body:has(#exchange-home)) .report {
+    padding-inline: 7%;
+  }
+}
+@media (max-height: 750px) {
+  :where(body:has(#exchange-home)) dialog {
+    max-height: 95svh;
+  }
+  :where(body:has(#exchange-home)) .illustration {
+    padding-block: 14px;
+  }
+  :where(body:has(#exchange-home)) .offer-sheet ul {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .offer-sheet > p {
+    margin: 8px auto 12px;
+  }
+}
+
+/* The wordmark's two blue stops and the midpoint used for solid controls */
+:where(body:has(#exchange-home)) .front h1 em {
+  background: linear-gradient(180deg, #418cc9 6%, #1a3561 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding: 0 0.055em 0.12em 0.01em;
+  margin: 0 -0.055em -0.12em -0.01em;
+}
+@media (forced-colors: active) {
+  :where(body:has(#exchange-home)) .front h1 em {
+    color: CanvasText;
+    background: none;
+  }
+}
+@media (min-width: 901px) {
+  :where(body:has(#exchange-home)) .v0 .front p {
+    max-width: 29em;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(6vw, 9.45vh, 87px);
+  }
+}
+:where(body:has(#exchange-home)) .front .buttons .primary {
+  background: linear-gradient(#2e6195, #1a3561);
+}
+:where(body:has(#exchange-home)) .front .buttons .primary:hover {
+  background: #1a3561;
+}
+:where(body:has(#exchange-home)) .front .entries {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+:where(body:has(#exchange-home)) .front .entry {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 5px 18px;
+  background: white;
+  padding: 23px;
+  border-color: var(--lineblue);
+}
+:where(body:has(#exchange-home)) .front .entry:hover {
+  border-color: var(--accent);
+}
+:where(body:has(#exchange-home)) .front .entrytop {
+  display: contents;
+}
+:where(body:has(#exchange-home)) .front .entry .entrytop > span {
+  width: 65px;
+  height: 65px;
+  grid-area: 1/1/3/2;
+  background: var(--wash);
+  border-radius: 17px;
+}
+:where(body:has(#exchange-home)) .front .entry .entrytop small {
+  color: var(--accent);
+  background: var(--wash);
+  grid-area: 1/3;
+  margin-left: auto;
+  font-weight: 610;
+  font-size: 14px;
+}
+:where(body:has(#exchange-home)) .front .entry strong {
+  grid-area: 1/2;
+  font-size: clamp(19px, 1.58vw, 24px);
+}
+:where(body:has(#exchange-home)) .front .entry .q {
+  grid-area: 2/2/3/3;
+  font-size: 15px;
+}
+:where(body:has(#exchange-home)) .front .entry .link {
+  grid-area: 2/3;
+  align-self: end;
+  justify-content: flex-end;
+  margin: auto 0 0;
+  font-size: 0;
+  padding: 0;
+}
+:where(body:has(#exchange-home)) .front .entry .link svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+:where(body:has(#exchange-home)) .front .pick {
+  margin-bottom: 16px;
+}
+
+@media (min-width: 901px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: clamp(24px, 5vh, 78px);
+  }
+}
+@media (min-width: 901px) and (max-height: 780px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 2vh;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 16px;
+  }
+  :where(body:has(#exchange-home)) .front .pick {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 1040px) {
+  :where(body:has(#exchange-home)) .front .entry {
+    grid-template-columns: 50px 1fr auto;
+    gap: 4px 10px;
+    padding: 15px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop > span {
+    width: 50px;
+    height: 50px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop small {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .q {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 18px;
+  }
+  :where(body:has(#exchange-home)) .entrytop .motif {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 900px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 38px;
+    gap: 24px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 16px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .q {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    grid-area: 2/2/3/4;
+    justify-content: flex-start;
+    font-size: 13px;
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(body:has(#exchange-home)) .front .pick {
+    margin-bottom: 9px;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .front .entries {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 10px 14px;
+    gap: 1px 10px;
+    grid-template-columns: 40px 1fr auto;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop small {
+    font-size: 11px;
+  }
+  :where(body:has(#exchange-home)) .entrytop .motif {
+    width: 34px;
+    height: 34px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 28px;
+    gap: 23px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    padding: 12px 14px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    max-width: 29em;
+  }
+  :where(body:has(#exchange-home)) .intro {
+    gap: 15px;
+  }
+}
+@media (max-width: 720px) and (max-height: 770px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 15px;
+    padding-top: 21px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 6px 10px;
+  }
+  :where(body:has(#exchange-home)) .front .pick {
+    display: flex;
+  }
+  :where(body:has(#exchange-home)) .intro {
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    padding: 11px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    font-size: 11px;
+    padding-inline: 9px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 675px) and (min-width: 901px) {
+  :where(body:has(#exchange-home)) .front .entry .q {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 12px;
+    grid-template-rows: auto;
+    grid-template-columns: 50px 1fr auto;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop > span {
+    width: 48px;
+    height: 48px;
+    grid-row: 1;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    display: none;
+  }
+}
+@media (max-height: 590px) {
+  :where(body:has(#exchange-home)) .front .entry .entrytop > span,
+  :where(body:has(#exchange-home)) .front .entry .q,
+  :where(body:has(#exchange-home)) .front .entry .link,
+  :where(body:has(#exchange-home)) .front .pick {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 14px;
+  }
+  :where(body:has(#exchange-home)) .front .entrytop small {
+    order: 2;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 12px;
+    padding-top: 40px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 10px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9vw, 8.6svh);
+  }
+}
+@media (max-height: 590px) and (min-height: 450px) {
+  :where(body:has(#exchange-home)) .v0 .front p {
+    display: block;
+    font-size: 13px;
+    margin-inline: auto;
+  }
+  :where(body:has(#exchange-home)) .front .entry .link {
+    display: none;
+  }
+}
+
+/* Workflow, selection, confirmation and estimate states */
+:where(body:has(#exchange-home)) #services > h2 {
+  margin: 0 auto 14px;
+}
+:where(body:has(#exchange-home)) .invitation {
+  max-width: 580px;
+  margin: 0 auto 30px;
+  text-align: center;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .sliding {
+  isolation: isolate;
+  --selection: var(--accent);
+}
+:where(body:has(#exchange-home)) .sliding {
+  position: relative;
+}
+:where(body:has(#exchange-home)) .sliding:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--selection);
+  width: var(--w);
+  height: var(--h);
+  transform: translate(var(--left), var(--top));
+  border-radius: 50px;
+  transition:
+    transform 0.32s var(--swift),
+    width 0.32s var(--swift),
+    height 0.32s var(--swift),
+    opacity 0.15s;
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+}
+:where(body:has(#exchange-home)) .sliding.hasSelection:before {
+  opacity: 1;
+}
+:where(body:has(#exchange-home)) .sliding button,
+:where(body:has(#exchange-home)) .sliding button[aria-pressed="true"] {
+  background: transparent;
+  transition:
+    color 0.2s,
+    border-color 0.24s;
+}
+:where(body:has(#exchange-home)) .sliding button[aria-pressed="true"] {
+  border-color: transparent;
+}
+
+:where(body:has(#exchange-home)) .sliding button[aria-pressed="true"] {
+  color: white;
+}
+:where(body:has(#exchange-home))
+  .sliding
+  button:hover:not([aria-pressed="true"]) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:where(body:has(#exchange-home)) #hours {
+  display: block;
+}
+:where(body:has(#exchange-home)) .digit {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.25;
+}
+:where(body:has(#exchange-home)) .digit:before {
+  content: attr(data-previous);
+  position: absolute;
+  inset: 0;
+  animation: roll-prev 0.31s ease-in both;
+  animation-delay: calc(var(--index) * 28ms);
+}
+:where(body:has(#exchange-home)) .digit > span {
+  display: block;
+  animation: roll-next 0.37s var(--swift) both;
+  animation-delay: calc(var(--index) * 28ms);
+}
+@keyframes roll-prev {
+  from {
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  to {
+    transform: translateY(-100%);
+    filter: blur(3px);
+  }
+}
+@keyframes roll-next {
+  from {
+    transform: translateY(100%);
+    filter: blur(3px);
+  }
+  to {
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+:where(body:has(#exchange-home)) .landed {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 25px;
+  height: 25px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  margin-right: 4px;
+  font-size: 16px;
+  animation: confirm 0.46s var(--swift) both;
+}
+@keyframes confirm {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-65deg);
+    filter: blur(6px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+    filter: blur(0);
+  }
+  to {
+    transform: none;
+  }
+}
+:where(body:has(#exchange-home)) .sample {
+  position: relative;
+  gap: 5%;
+  grid-template-columns: 1fr 1.12fr;
+  background: linear-gradient(122deg, white, #f5f9fc);
+  padding: 4%;
+  border: 1px solid var(--lineblue);
+  box-shadow: 0 16px 40px #2e619506;
+}
+:where(body:has(#exchange-home)) .deskstage {
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  padding: 7%;
+  background:
+    radial-gradient(#7eb1da57 0.85px, transparent 1px) 0 0/15px 15px,
+    linear-gradient(135deg, #f3f8fc, #c3dbee);
+  border-radius: 20px;
+  position: relative;
+  min-height: 460px;
+  overflow: hidden;
+}
+:where(body:has(#exchange-home)) .deskstage:before,
+:where(body:has(#exchange-home)) .deskstage:after {
+  content: "";
+  border-radius: 50%;
+  border: 1px solid #83b4dc;
+  position: absolute;
+  left: -28%;
+  top: -25%;
+  width: 120%;
+  aspect-ratio: 1;
+  z-index: -1;
+}
+:where(body:has(#exchange-home)) .deskstage:after {
+  left: 17%;
+  top: 9%;
+  width: 130%;
+  border-style: dashed;
+}
+:where(body:has(#exchange-home)) .deskstage .demo {
+  box-shadow: var(--shadow);
+}
+:where(body:has(#exchange-home)) .desc h3 {
+  font-size: clamp(30px, 2.6vw, 43px);
+  margin: 10px 0;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .desc p {
+  color: #485367;
+  font-size: 17px;
+  margin: 10px 0 20px;
+}
+:where(body:has(#exchange-home)) .desc p:last-child {
+  margin-bottom: 0;
+  font-size: 16px;
+}
+:where(body:has(#exchange-home)) .tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  width: 100%;
+  gap: 12px;
+  max-width: 426px;
+  isolation: isolate;
+  margin-bottom: 30px;
+}
+:where(body:has(#exchange-home)) .tab {
+  border-radius: 14px;
+  font-weight: 540;
+  background: white;
+  height: 62px;
+  font-size: clamp(13px, 1.1vw, 16px);
+  padding: 6px 9%;
+  gap: 9px;
+  justify-content: center;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+:where(body:has(#exchange-home)) .tab svg {
+  height: 20px;
+  width: 20px;
+}
+:where(body:has(#exchange-home)) .tab[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+:where(body:has(#exchange-home)) .tabs:before,
+:where(body:has(#exchange-home)) .tabs:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 1px dashed #8ebbdf;
+  inset: 19% 25%;
+  border-radius: 50%;
+  transform: rotate(9deg);
+}
+:where(body:has(#exchange-home)) .tabs:after {
+  transform: rotate(-9deg);
+}
+:where(body:has(#exchange-home)) .hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: white;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--lineblue);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #2e619536;
+  pointer-events: none;
+}
+:where(body:has(#exchange-home)) #sampleBody h3 {
+  margin-top: 12px;
+}
+:where(body:has(#exchange-home)) #sampleBody .bubble {
+  line-height: 1.4;
+}
+:where(body:has(#exchange-home)) #sampleBody .reply {
+  margin-left: auto;
+}
+@media (max-width: 1100px) {
+  :where(body:has(#exchange-home)) .sample {
+    padding: 3%;
+    gap: 3%;
+  }
+  :where(body:has(#exchange-home)) .deskstage {
+    padding: 5%;
+  }
+  :where(body:has(#exchange-home)) .tab {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  :where(body:has(#exchange-home)) .tabs {
+    gap: 9px;
+  }
+  :where(body:has(#exchange-home)) .hub {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 850px) {
+  :where(body:has(#exchange-home)) .sample {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 20px;
+    margin: auto;
+    max-width: 620px;
+  }
+  :where(body:has(#exchange-home)) .tabs {
+    max-width: 100%;
+    margin-bottom: 18px;
+  }
+  :where(body:has(#exchange-home)) .deskstage {
+    min-height: 0;
+    padding: 5%;
+  }
+  :where(body:has(#exchange-home)) .desc p,
+  :where(body:has(#exchange-home)) .desc p:last-child {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  :where(body:has(#exchange-home)) .tab {
+    flex-direction: row;
+    gap: 6px;
+    height: 52px;
+  }
+  :where(body:has(#exchange-home)) .desc h3 {
+    font-size: 28px;
+  }
+  :where(body:has(#exchange-home)) .desc p:last-child {
+    margin-bottom: 0;
+  }
+  :where(body:has(#exchange-home)) .invitation {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 600px) {
+  :where(body:has(#exchange-home)) .sample {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .tab {
+    font-size: 13px;
+    height: 48px;
+    padding: 4px 0;
+  }
+  :where(body:has(#exchange-home)) .tab svg {
+    width: 16px;
+  }
+  :where(body:has(#exchange-home)) .deskstage {
+    padding: 12px;
+  }
+  :where(body:has(#exchange-home)) .deskstage .demo {
+    padding: 14px;
+  }
+  :where(body:has(#exchange-home)) .desc p {
+    margin-top: 6px;
+  }
+  :where(body:has(#exchange-home)) .desc h3 {
+    font-size: 25px;
+  }
+  :where(body:has(#exchange-home)) .hub {
+    width: 29px;
+    height: 29px;
+  }
+  :where(body:has(#exchange-home)) .hub svg {
+    width: 17px;
+  }
+  :where(body:has(#exchange-home)) #sampleBody {
+    min-height: 205px;
+  }
+  :where(body:has(#exchange-home)) .invitation {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  :where(body:has(#exchange-home)) .tab {
+    flex-direction: column;
+    height: 61px;
+    gap: 1px;
+  }
+  :where(body:has(#exchange-home)) .markets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body:has(#exchange-home)) .sliding:before,
+  :where(body:has(#exchange-home)) .sliding button,
+  :where(body:has(#exchange-home)) .tab {
+    transition: none;
+  }
+  :where(body:has(#exchange-home)) .digit:before {
+    display: none;
+  }
+  :where(body:has(#exchange-home)) .landed,
+  :where(body:has(#exchange-home)) .digit > span {
+    animation: none;
+  }
+}
+:where(body:has(#exchange-home)) .digit > span {
+  display: inline-block;
+}
+:where(body:has(#exchange-home)) .floatmark {
+  color: var(--accent);
+}
+@media (min-width: 601px) {
+  :where(body:has(#exchange-home)) .floatmark {
+    left: 4%;
+  }
+}
+@media (max-width: 600px) {
+  :where(body:has(#exchange-home)) .floatmark {
+    left: 1.3%;
+    top: 3%;
+  }
+  :where(body:has(#exchange-home)) .floatcheck {
+    right: 2%;
+    bottom: 6%;
+  }
+  :where(body:has(#exchange-home)) #detail .reassure a {
+    display: block;
+    margin-top: 5px;
+  }
+  :where(body:has(#exchange-home)) .milestone {
+    min-height: 36px;
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 4/5) and (min-height: 950px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding: 68px 6% 16px;
+    gap: 3.8vh;
+  }
+  :where(body:has(#exchange-home)) .intro {
+    grid-template-columns: 1fr;
+    gap: 2.2vh;
+  }
+  :where(body:has(#exchange-home)) .intro .center {
+    text-align: center;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    justify-content: center;
+    margin-top: 2.2vh;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9.6vw, 7vh, 90px);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: clamp(17px, 2.25vw, 22px);
+    max-width: 31em;
+    margin: 16px auto 0;
+  }
+  :where(body:has(#exchange-home)) .front .entries {
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: clamp(17px, 2vw, 21px);
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) and (max-height: 730px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 1.8vh;
+    padding-top: 28px;
+  }
+}
+@media (max-width: 720px) and (min-height: 798px) {
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 15px;
+    line-height: 1.42;
+  }
+}
+@media (max-width: 365px) and (min-height: 798px) {
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    font-size: 11px;
+    padding-inline: 9px;
+  }
+}
+@media (min-height: 523px) and (max-height: 590px) and (max-width: 720px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 12px;
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(9.6vw, 5.3svh);
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    min-height: 37px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop {
+    display: contents;
+  }
+  :where(body:has(#exchange-home)) .front .buttons .action {
+    padding-block: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .entries {
+    gap: 6px;
+  }
+}
+@media (max-height: 449px) and (min-height: 370px) and (min-width: 620px) {
+  :where(body:has(#exchange-home)) .front .entries {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    display: block;
+    font-size: 13px;
+    max-width: 39em;
+    margin: 8px auto 0;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 20px;
+    gap: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 13px;
+  }
+}
+@media (max-height: 366px) {
+  :where(body:has(#exchange-home)) .front .entries {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding-top: 10px;
+    gap: 8px;
+  }
+  :where(body:has(#exchange-home)) .front .entry strong {
+    font-size: 12px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding: 6px;
+  }
+  :where(body:has(#exchange-home)) .front .entry .entrytop small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+    gap: 16px;
+  }
+  :where(body:has(#exchange-home)) .foot a,
+  :where(body:has(#exchange-home)) .foot button {
+    margin: 0;
+  }
+  :where(body:has(#exchange-home)) .foot a[href^="mailto"] {
+    grid-row: 2;
+  }
+  :where(body:has(#exchange-home)) .foot button:last-child {
+    grid-area: 2/2;
+  }
+  :where(body:has(#exchange-home)) .foot a:last-of-type {
+    justify-self: end;
+  }
+  :where(body:has(#exchange-home)) .foot .brand {
+    width: 128px;
+    padding-inline: 8px;
+  }
+  :where(body:has(#exchange-home)) .foot .brand img {
+    max-width: 100%;
+  }
+  :where(body:has(#exchange-home)) .foot {
+    margin-top: 42px;
+  }
+  :where(body:has(#exchange-home)) .v0 .home-closing p {
+    font-size: 17px;
+  }
+  :where(body:has(#exchange-home)) .v0 .home-closing h2 {
+    margin-top: 0;
+  }
+}
+@media (max-width: 360px) {
+  :where(body:has(#exchange-home)) .foot {
+    font-size: 13px;
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 4/5) and (min-height: 950px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 3vh;
+  }
+}
+
+/* Center the promise and actions inside the original animated rings. */
+:where(body:has(#exchange-home)) .v0 .front {
+  gap: clamp(36px, 8svh, 100px);
+}
+:where(body:has(#exchange-home)) .v0 .front h1 {
+  font-size: min(8.4vw, 11.6svh, 116px);
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .v0 .front p {
+  max-width: 34em;
+  margin: clamp(16px, 2.7svh, 32px) auto 0;
+  font-size: clamp(18px, 1.52vw, 22px);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+:where(body:has(#exchange-home)) .front .buttons {
+  justify-content: center;
+  margin-top: clamp(22px, 3.5svh, 38px);
+}
+:where(body:has(#exchange-home)) .front .start {
+  max-width: 1090px;
+}
+@media (max-width: 900px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    padding: 36px 5% 20px;
+    gap: 7svh;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(10.8vw, 10.4svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: clamp(16px, 2.4vw, 20px);
+  }
+}
+@media (max-width: 720px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 8svh;
+  }
+  :where(body:has(#exchange-home)) .front .start {
+    max-width: 490px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(11.25vw, 9.5svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: clamp(15px, 4.25vw, 18px);
+    max-width: 25em;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 24px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding-block: 12px;
+  }
+}
+@media (max-height: 700px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 5svh;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: clamp(14px, 2.6svh, 17px);
+    margin-top: 14px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 18px;
+  }
+  :where(body:has(#exchange-home)) .front .entry {
+    padding-block: 8px;
+  }
+}
+@media (max-height: 590px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 4svh;
+    padding-top: 26px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: min(11vw, 9.5svh);
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 12px;
+  }
+}
+@media (max-height: 449px) {
+  :where(body:has(#exchange-home)) .v0 .front {
+    gap: 9px;
+    padding-top: 22px;
+  }
+  :where(body:has(#exchange-home)) .v0 .front h1 {
+    font-size: 8svh;
+  }
+  :where(body:has(#exchange-home)) .v0 .front p {
+    font-size: 13px;
+    margin-top: 7px;
+  }
+  :where(body:has(#exchange-home)) .front .buttons {
+    margin-top: 9px;
+  }
+}
+
+body:has(#exchange-home) :is(.topb, .page_border_container) {
+  display: none !important;
+}
+#exchange-home .ef-logo {
+  height: auto;
+}
+#exchange-home .footer {
+  position: relative;
+  z-index: 6;
+  background: var(--deep);
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: normal;
+}
+#exchange-home .footer_content {
+  color: white;
+}
+#exchange-home .footer_terms_link:hover {
+  color: white;
+}
+#exchange-home .footer .flex_row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+#exchange-home .foot {
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  #exchange-home .foot {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    gap: 18px 24px;
+  }
+  #exchange-home .foot a[href^="mailto"] {
+    margin-right: auto;
+  }
+}
+
+/* Keep each service above the next rotating divider on narrow phones. */
+@media (max-width: 349px) {
+  #exchange-home .circle-list-el-content {
+    padding-top: 10px;
+    gap: 4px;
+  }
+  #exchange-home .circle-list-el-h2 {
+    font-size: 18px;
+  }
+  #exchange-home .spokegroup {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+  #exchange-home .circle-list-el-content p {
+    line-height: 1.24;
+  }
+}

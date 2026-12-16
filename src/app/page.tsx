@@ -1,7 +1,9 @@
 import Footer from "@/components/Footer";
 import CircleOverlay from "@/components/circle/CircleOverlay";
-import HomeSections from "@/components/home/HomeSections";
+import HomeSections, { HomeDetails } from "@/components/home/HomeSections";
 import HomeAnimation from "@/components/home/HomeAnimation";
+import HomeInteractions from "@/components/home/HomeInteractions";
+import "@/components/home/home.css";
 import { SITE_URL } from "@/lib/site";
 
 /* Organization identity, on the homepage only — Google's guidance is to declare
@@ -24,7 +26,7 @@ const ORGANIZATION_SCHEMA = {
   url: SITE_URL,
   email: "avi@exchangefour.com",
   description:
-    "Your on-demand revenue engine. Proven strategy, AI intelligence, and accountable execution.",
+    "Exchange Four runs your marketing and builds custom AI workflows to bring in new customers and keep them coming back.",
   logo: {
     "@type": "ImageObject",
     url: `${SITE_URL}/eflogo.png`,
@@ -33,29 +35,21 @@ const ORGANIZATION_SCHEMA = {
   },
 };
 
+export const metadata = {
+  title: "Your On-Demand Revenue Engine | Exchange Four",
+  description: ORGANIZATION_SCHEMA.description,
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
-    <>
-      {/* One wrapper around every pinned section, and it matters.
-          ScrollTrigger's `pin: true` moves each pinned element into a
-          generated `.pin-spacer`, so the DOM parent React recorded is no
-          longer the real one. React detaches a deleted subtree's top-level
-          host nodes *before* running effect cleanups, so ctx.revert() could
-          never unwrap them in time — navigating away from the homepage threw
-          "NotFoundError: Failed to execute 'removeChild'" and unmounted the
-          whole app, which is why every page appeared blank until a manual
-          reload. With the sections nested one level deeper, React only ever
-          removes this div — whose parent really is <main> — and the
-          pin-spacers go with it as descendants.
-          Verified: /about -> /services never crashed, because those pages
-          have no pins. */}
-      <div className="contents">
-        <HomeSections />
-      </div>
-      <Footer />
-      {/* fixed overlay, rendered last like the reference does */}
+    <div id="exchange-home" className="v0">
+      <HomeSections />
       <CircleOverlay />
+      <HomeDetails />
+      <Footer />
       <HomeAnimation />
+      <HomeInteractions />
       <script
         type="application/ld+json"
         // Local const, never user input; `<` escaped anyway so no future copy
@@ -64,6 +58,6 @@ export default function Home() {
           __html: JSON.stringify(ORGANIZATION_SCHEMA).replace(/</g, "\\u003c"),
         }}
       />
-    </>
+    </div>
   );
 }

@@ -79,7 +79,10 @@ export default function CircleOverlay() {
 
                 {spoke.content && (
                   <div className="circle-list-el-content">
-                    <h2 className="circle-list-el-h2">{spoke.content.title}</h2>
+                    <h2 className="circle-list-el-h2">
+                      <span className="spokegroup">{spoke.content.group}</span>
+                      {spoke.content.title}
+                    </h2>
                     <p className="text-[1rem] leading-[1.2] text-[var(--e4-text-secondary-light)] max-w-[12.5rem]">
                       {spoke.content.body}
                     </p>

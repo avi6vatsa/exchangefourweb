@@ -13,7 +13,7 @@ export type Spoke = {
   /** Index of the carousel box tethered to this spoke, if any. */
   connectBox?: number;
   /** Numbered service copy. Only the first eight spokes carry content. */
-  content?: { number: string; title: string; body: string };
+  content?: { group: string; number: string; title: string; body: string };
 };
 
 export const SPOKES: Spoke[] = [
@@ -21,16 +21,18 @@ export const SPOKES: Spoke[] = [
     lineClass: "main",
     content: {
       number: "01",
-      title: "Fractional CMO & Marketing Leadership",
-      body: "Senior marketing leadership that shapes strategy, aligns teams, and drives growth — without the overhead of a full-time hire.",
+      group: "Attract",
+      title: "Research & positioning",
+      body: "Use surveys, interviews and competitor research to define your audience, offer and brand voice.",
     },
   },
   {
     connectBox: 3,
     content: {
       number: "02",
-      title: "Brand & Messaging Development",
-      body: "Build a clear brand and messaging system that defines your position, aligns your voice, and converts attention into revenue.",
+      group: "Attract",
+      title: "Search visibility",
+      body: "Connect local listings, service pages and search content to tracked calls and enquiries.",
     },
   },
   {
@@ -38,46 +40,52 @@ export const SPOKES: Spoke[] = [
     connectBox: 4,
     content: {
       number: "03",
-      title: "Content & Campaign Strategy",
-      body: "Transform insight and creativity into on-brand, revenue-focused content campaigns that build audiences and accelerate pipeline growth.",
+      group: "Attract",
+      title: "Paid acquisition",
+      body: "Test audiences and creative on Meta, Google, TikTok or ChatGPT. Compare qualified sales by source.",
     },
   },
   {
     connectBox: 5,
     content: {
       number: "04",
-      title: "Paid Media & Growth Strategy",
-      body: "Convert media spend into compounding growth by aligning targeting, creative, and analytics to deliver consistent, trackable results.",
+      group: "Engage",
+      title: "Creative production",
+      body: "We script, edit, caption and adapt a product demo for ads, email and organic posts.",
     },
   },
   {
     lineClass: "main",
     content: {
       number: "05",
-      title: "Revenue Ops & Marketing Systems",
-      body: "Connect your platforms, processes, and data into a unified revenue engine that drives efficiency, visibility, and scalable performance.",
+      group: "Engage",
+      title: "AI conversations",
+      body: "AI answers calls and DMs, explains your offer and passes complex questions to your team.",
     },
   },
   {
     content: {
       number: "06",
-      title: "Design & Creative Execution",
-      body: "Produce high-impact creative work that translates strategy into compelling brand experiences across every channel and format.",
+      group: "Convert",
+      title: "Sites & funnels",
+      body: "Your AI sales agent recommends a product, books a visit or sends a checkout link.",
     },
   },
   {
     lineClass: "main-2 main",
     content: {
       number: "07",
-      title: "Product Marketing & GTM Strategy",
-      body: "Align product positioning, messaging, and market activation to drive adoption, enable your sales team, and generate measurable traction.",
+      group: "Convert",
+      title: "Custom workflows",
+      body: "Connect your inbox, CRM and project tools. Turn a signed contract into a kickoff checklist.",
     },
   },
   {
     content: {
       number: "08",
-      title: "Strategic Partner Network",
-      body: "Deploy specialized expertise on demand, with every partner aligned to your overarching strategy and tied to measurable business outcomes.",
+      group: "Convert",
+      title: "Retention & reporting",
+      body: "Time reminders around past purchases and measure paid orders, renewals and referrals.",
     },
   },
   { lineClass: "main" },
@@ -88,36 +96,4 @@ export const SPOKES: Spoke[] = [
   { connectBox: 2 },
   { lineClass: "main-2 main" },
   {},
-];
-
-export type CarouselBox =
-  | { kind: "logo"; logo: string; industry: string }
-  | { kind: "quote"; quote: string; name: string; role: string; company: string };
-
-/** Order matters — index is the `connect-box` key the solver uses. */
-export const CAROUSEL_BOXES: CarouselBox[] = [
-  { kind: "logo", logo: "/brand/healthcare.png", industry: "Healthcare & Wellness" },
-  { kind: "logo", logo: "/brand/ai-technology.svg", industry: "AI & Technology" },
-  { kind: "logo", logo: "/brand/professional-services.png", industry: "Professional Services" },
-  {
-    kind: "quote",
-    quote: "Working with Exchange Four has been a turning point in our revenue trajectory.",
-    name: "Nishant Bijani",
-    role: "Co-Founder and CTO",
-    company: "Dialora.ai",
-  },
-  {
-    kind: "quote",
-    quote: "Exchange Four knows exactly how to connect marketing execution to real business outcomes.",
-    name: "Riggs Eckleberry",
-    role: "Chairman",
-    company: "Origin Clear",
-  },
-  {
-    kind: "quote",
-    quote: "Responsive, proactive, and always thinking three steps ahead of the problem.",
-    name: "Nicolas Roux",
-    role: "Co-Founder",
-    company: "Skynz.ai",
-  },
 ];

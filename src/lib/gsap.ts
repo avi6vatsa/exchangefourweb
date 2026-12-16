@@ -26,7 +26,13 @@ if (typeof window !== "undefined") {
       return () => gsap.ticker.remove(raf);
     },
     onScroll: () => ScrollTrigger.update(),
-    refresh: () => ScrollTrigger.refresh(),
+    refresh() {
+      // Lenis resets the viewport on navigation. GSAP can still have the
+      // outgoing page's scroll position cached until the next scroll event.
+      // Sync before refresh so it cannot restore the old footer offset.
+      ScrollTrigger.getScrollFunc(window)(window.scrollY);
+      ScrollTrigger.refresh();
+    },
   });
 }
 
