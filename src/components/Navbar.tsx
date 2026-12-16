@@ -9,8 +9,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
   { href: "/services", label: "Services" },
-  // Sits here to match the reference, which places Case studies between
-  // Services and Contact.
+  { href: "/ai-marketing", label: "AI Marketing" },
   { href: "/case-studies", label: "Case studies" },
   // Not in the reference site's nav — added so the new content section is
   // reachable at all. Remove this line if you want strict nav parity.
@@ -182,6 +181,16 @@ export default function Navbar() {
               className="menu_link_wrapper"
               style={{ "--menu-index": i } as React.CSSProperties}
             >
+              {/* This standalone document needs a full navigation. */}
+              {link.href === "/ai-marketing" ? (
+                <a
+                  href="/ai-marketing"
+                  onClick={() => setOpen(false)}
+                  className="text-4xl font-medium text-text-muted-on-dark transition-colors hover:text-white"
+                >
+                  {link.label}
+                </a>
+              ) : (
               <Link
                 href={link.href}
                 /* This panel stays mounted (hidden, not unmounted), so its
@@ -208,6 +217,7 @@ export default function Navbar() {
               >
                 {link.label}
               </Link>
+              )}
             </div>
           ))}
         </nav>
