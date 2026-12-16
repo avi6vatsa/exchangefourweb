@@ -134,17 +134,36 @@ export async function verifyMailer(config: MailConfig): Promise<void> {
   await getTransporter(config).verify();
 }
 
-export async function notifyGrowthBrief(email:string, text:string, reference:string){
- const config=getMailConfig();
- const to="avi@exchangefour.com";
- const subject="Growth Plan brief · "+reference;
- if(config){
- try{
- const info=await getTransporter(config).sendMail({messageId:"<growth-"+reference+"@exchangefour.com>",from:{name:"Exchange Four",address:config.user},to,subject,replyTo:email,text});
- if(info.accepted?.length)return;
- }catch{console.warn("Growth Plan SMTP failed, trying backup")}
- }
- if(!process.env.RESEND_API_KEY)throw Error("Missing backup mail transport");
- const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"growth-"+reference},body:JSON.stringify({from:"Exchange Four <avi@exchangefour.com>",to:[to],subject,reply_to:email,text}),signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error("Backup transport rejected message");
+export async function notifyGrowthBrief(email: string, text: string, reference: string) {
+  const to = "avi@exchangefour.com";
+  const subject = "Growth Plan brief · " + reference;
+  const from = process.env.GROWTH_EMAIL_FROM;
+  const key = process.env.RESEND_API_KEY;
+  if (from && key) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+          "Idempotency-Key": "growth-" + reference,
+        },
+        body: JSON.stringify({ from, to: [to], subject, reply_to: email, text }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.ok) return;
+      const reason = await response.json().catch(() => null);
+      console.warn("Growth Plan mail provider rejected send", response.status, String(reason?.name).replace(/[^a-z_]/gi, "").slice(0,45));
+    } catch {
+      console.warn("Growth Plan mail provider unavailable");
+    }
+  }
+  const config = getMailConfig();
+  if (!config) throw Error("Missing mail transport");
+  const info = await getTransporter(config).sendMail({
+    messageId: "<growth-" + reference + "@exchangefour.com>",
+    from: { name: "Exchange Four", address: config.user },
+    to, subject, replyTo: email, text,
+  });
+  if (!info.accepted?.length) throw Error("Message not accepted");
 }

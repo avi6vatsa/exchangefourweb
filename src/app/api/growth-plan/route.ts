@@ -141,6 +141,7 @@ export async function POST(req: Request) {
     });
   }
   await receipt.running;
+  if (receipt.saved) console.info("Growth Plan CRM saved",reference);
   if (!receipt.saved || !receipt.sent) {
     const response = reply(503);
     if (secret && (receipt.saved || receipt.sent)) {
