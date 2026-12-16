@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/about", label: "About us" },
   { href: "/services", label: "Services" },
   { href: "/ai-marketing", label: "AI Marketing" },
+  { href: "/ai-automation", label: "AI Automation" },
   { href: "/case-studies", label: "Case studies" },
   // Not in the reference site's nav — added so the new content section is
   // reachable at all. Remove this line if you want strict nav parity.
@@ -181,10 +182,10 @@ export default function Navbar() {
               className="menu_link_wrapper"
               style={{ "--menu-index": i } as React.CSSProperties}
             >
-              {/* This standalone document needs a full navigation. */}
-              {link.href === "/ai-marketing" ? (
+              {/* The standalone service documents need full browser navigation. */}
+              {link.href === "/ai-marketing" || link.href === "/ai-automation" ? (
                 <a
-                  href="/ai-marketing"
+                  href={link.href}
                   onClick={() => setOpen(false)}
                   className="text-4xl font-medium text-text-muted-on-dark transition-colors hover:text-white"
                 >

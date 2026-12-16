@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/ai-marketing": ["./src/app/ai-marketing/page.html"],
+    "/ai-automation": ["./src/app/ai-automation/page.html"],
     "/growth-plan": ["./src/app/growth-plan/*"],
     "/growth-plan/thank-you": ["./src/app/growth-plan/*"],
   },
