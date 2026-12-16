@@ -4,6 +4,7 @@ import type { Attribution } from "@/lib/attribution";
 
 // Internal email notification. GHL is the system of record for enquiries.
 const CONNECT_TIMEOUT_MS = 10_000;
+const contactTeam = new Set(["avi@exchangefour.com", "devin@exchangefour.com"]);
 
 type MailConfig = {
   host: string;
@@ -124,7 +125,11 @@ export async function sendEnquiryNotification(
       addresses
         .split(",")
         .map((address) => address.trim().toLowerCase())
-        .filter(Boolean),
+        .filter(Boolean)
+        .filter(
+          (address) =>
+            process.env.NODE_ENV !== "production" || contactTeam.has(address),
+        ),
     ),
   ];
   if (!recipients.length)

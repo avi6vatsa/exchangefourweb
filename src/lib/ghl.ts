@@ -31,6 +31,7 @@ export type Enquiry = {
   email: string;
   message: string;
   phone?: string;
+  audit?: { title: "Website Audit" | "SEO & AI Search Audit"; tag: "website-audit" | "seo-audit"; website: string };
   attribution: Attribution | null;
 };
 
@@ -218,7 +219,7 @@ async function addNote(config: Config, contactId: string, body: string) {
 function noteBody(enquiry: Enquiry): string {
   const a = enquiry.attribution;
   const lines = [
-    `Website enquiry from ${enquiry.name}`,
+    enquiry.audit?.title ?? `Website enquiry from ${enquiry.name}`,
     ...(enquiry.phone ? [`Callback requested: ${enquiry.phone}`] : []),
     "",
     enquiry.message,
@@ -273,10 +274,11 @@ export async function captureEnquiry(
     // Existing contacts keep their name, source, phone and first-touch data.
     // Store a submitted callback number on the note, never as SMS consent.
     const fields = {
-      ...(!record.firstName && !record.lastName ? splitName(enquiry.name) : {}),
+      ...(enquiry.name && !record.firstName && !record.lastName ? splitName(enquiry.name) : {}),
+      ...(enquiry.audit && !record.website ? { website: enquiry.audit.website } : {}),
       ...(created === true
         ? {
-            source: sourceLabel(enquiry.attribution),
+            source: enquiry.audit?.title ?? sourceLabel(enquiry.attribution),
             customFields: customFields(enquiry.attribution),
           }
         : {}),
@@ -293,22 +295,23 @@ export async function captureEnquiry(
     const repeat =
       seenRecently(contactId) || (await hasOpenOpportunity(config, contactId));
     if (!repeat) {
-      await createOpportunity(config, contactId, enquiry.name);
+      await createOpportunity(config, contactId, enquiry.name || enquiry.audit?.website || enquiry.email);
       recentlyCarded.set(contactId, Date.now());
     }
 
     // Tag after saving the enquiry so workflows have the details when triggered.
+    const tags = enquiry.audit ? ["website-lead", enquiry.audit.tag] : ["website-lead"];
     const tagged = await call<{ success?: boolean; tags?: string[] }>(
       config,
       `/contacts/${contactId}/tags`,
       {
         method: "POST",
-        body: { tags: ["website-lead"] },
+        body: { tags },
       },
     );
     if (
       tagged.success === false ||
-      !(tagged.success || tagged.tags?.includes("website-lead"))
+      !(tagged.success || tags.every((tag) => tagged.tags?.includes(tag)))
     ) {
       throw Error("Website tag not confirmed");
     }

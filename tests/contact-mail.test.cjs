@@ -29,6 +29,7 @@ function mail({
   reject = false,
   offline = false,
   provider = true,
+  production = false,
   recipient = config.to,
   events = ["delivered", "delivered"],
 } = {}) {
@@ -38,6 +39,7 @@ function mail({
     checks = [],
     logs = [];
   const env = {
+    NODE_ENV: production ? "production" : "test",
     CONTACT_NOTIFY_TO: recipient,
     ...(provider && {
       RESEND_API_KEY: "test-only",
@@ -193,4 +195,24 @@ test("Delivery checks run after the response and check the exact recipient witho
     for (const value of [lead.email, lead.message, avi, devin, "test-only"])
       assert.ok(!h.logs.join(" ").includes(value));
   }
+});
+
+test("Only Avi and Devin are valid production alert destinations, even with stale settings", async () => {
+  const { api, web, smtp } = mail({
+    production: true,
+    recipient: "dev@exchangefour.com, " + avi + ",outside@example.org",
+  });
+  await api.sendEnquiryNotification(null, lead);
+  assert.deepEqual(
+    web.map((m) => m.data.to),
+    [[avi]],
+  );
+  await assert.rejects(
+    api.sendEnquiryNotification(
+      { ...config, to: "Dev@exchangefour.com" },
+      lead,
+    ),
+  );
+  assert.equal(web.length, 1);
+  assert.equal(smtp.length, 0);
 });

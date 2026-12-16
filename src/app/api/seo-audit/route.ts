@@ -1,3 +1,4 @@
+import { recordAuditLead, retiredAddress } from "@/lib/audit-leads";
 import { z } from "zod";
 import { seoAuditSchema, siteOrigin } from "@/lib/seo-audit/schema";
 
@@ -23,6 +24,9 @@ export async function POST(request: Request) {
     return Response.json({ status: "queued" });
   }
 
+  if (retiredAddress(d.email)) {
+    return Response.json({ status: "invalid", errors: { email: ["Use an active email address."] } }, { status: 400 });
+  }
   const ip = clientIp(request);
   if (process.env.TURNSTILE_SECRET_KEY && !(await turnstileOk(d.turnstile_token, ip))) {
     return Response.json(
@@ -83,6 +87,21 @@ export async function POST(request: Request) {
     return Response.json({ status: "error" }, { status: 503 });
   }
   const { status } = (await res.json()) as { status: string };
+  if ((status === "queued" || status === "non_us") && payload.website) {
+    recordAuditLead({
+      email: d.email, name: "", attribution: null,
+      audit: { title: "SEO & AI Search Audit", tag: "seo-audit", website: payload.website },
+      message: [
+        "Business: " + d.business_name, "Website: " + payload.website,
+        "Offer: " + d.offer, "Customers: " + d.customer,
+        "Market: " + [d.market, payload.city, payload.state].filter(Boolean).join(", "),
+        d.keywords && "Keywords: " + d.keywords,
+        payload.competitors.length && "Competitors: " + payload.competitors.join(", "),
+        d.known_issues && "Known issues: " + d.known_issues,
+        "Request status: " + status,
+      ].filter(Boolean).join("\n"),
+    });
+  }
   return Response.json({ status });
 }
 
