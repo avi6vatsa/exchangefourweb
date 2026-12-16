@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/growth-plan": ["./src/app/growth-plan/*"],
+    "/growth-plan/thank-you": ["./src/app/growth-plan/*"],
+  },
   /**
    * AVIF ahead of WebP. Next only serves a format the requesting browser
    * accepts, so this is additive — anything without AVIF support still gets

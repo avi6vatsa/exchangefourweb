@@ -1,0 +1,63 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    for (const width of [390, 1440]) {
+      const p = await browser.newPage({ viewport: { width, height: 920 } });
+      p.setDefaultTimeout(4500);
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      let calls = 0;
+      await p.route("**/api/growth-plan", (route) => {
+        const body = route.request().postDataJSON();
+        assert.equal(body.offer, "Kitchen renovations");
+        assert.equal(body.website, "example.org");
+        assert.equal(body.market, "Austin, TX");
+        assert.equal(body.goal, "6 new clients");
+        return route.fulfill({
+          status: ++calls === 1 ? 503 : 200,
+          json: { ok: calls > 1 },
+        });
+      });
+      await p.goto(process.env.URL || "http://localhost:3877/growth-plan");
+      const click = (s) => p.locator(s).first().click(),
+        fill = (k, v) => p.fill('[name="' + k + '"]', v),
+        next = () => click("dialog [type=submit]");
+      assert.doesNotMatch(
+        await p.locator("body").innerText(),
+        /choose your hour and pay|choose your consultation time after|simulated/i,
+      );
+      await click("[data-start]");
+      await fill("contact", "Jordan Lee");
+      await fill("website", "example.org");
+      await fill("email", "owner@example.org");
+      await next();
+      await fill("offer", "Kitchen renovations");
+      await fill("market", "Austin, TX");
+      await fill("goal", "6 new clients");
+      await next();
+      await p.reload();
+      await click("[data-start]");
+      await next();
+      await p.locator("#error:not(:empty)").waitFor();
+      await next();
+      await p.waitForURL("**/growth-plan/thank-you");
+      assert.match(
+        await p.locator("#thanks").innerText(),
+        /no payment|haven’t been charged/i,
+      );
+      assert.equal(calls, 2);
+      assert.equal(await p.locator("[data-pay],[data-slot]").count(), 0);
+      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+      assert.deepEqual(errors, []);
+      console.log("PASS", width, "onboarding, reload, retry, manual follow-up");
+      await p.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

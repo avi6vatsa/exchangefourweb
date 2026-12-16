@@ -245,3 +245,12 @@ export async function captureEnquiry(
 
   return { contactId, opportunityCreated: !repeat };
 }
+
+/** Save the complete brief without changing existing tags or adding a sales opportunity. */
+export async function saveGrowthBrief(email:string, text:string){
+ const config=getGhlConfig();
+ if(!config)throw Error("CRM not configured");
+ const result=await call<{contact?:{id?:string}}>(config,"/contacts/upsert",{method:"POST",body:{locationId:config.locationId,email}});
+ if(!result.contact?.id)throw Error("Contact unavailable");
+ await addNote(config,result.contact.id,text);
+}

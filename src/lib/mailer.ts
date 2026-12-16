@@ -133,3 +133,18 @@ export async function sendEnquiryNotification(
 export async function verifyMailer(config: MailConfig): Promise<void> {
   await getTransporter(config).verify();
 }
+
+export async function notifyGrowthBrief(email:string, text:string, reference:string){
+ const config=getMailConfig();
+ const to="avi@exchangefour.com";
+ const subject="Growth Plan brief · "+reference;
+ if(config){
+ try{
+ const info=await getTransporter(config).sendMail({from:{name:"Exchange Four",address:config.user},to,subject,replyTo:email,text});
+ if(info.accepted?.length)return;
+ }catch{console.warn("Growth Plan SMTP failed, trying backup")}
+ }
+ if(!process.env.RESEND_API_KEY)throw Error("Missing backup mail transport");
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"growth-"+reference},body:JSON.stringify({from:"Exchange Four <avi@exchangefour.com>",to:[to],subject,reply_to:email,text}),signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw Error("Backup transport rejected message");
+}
