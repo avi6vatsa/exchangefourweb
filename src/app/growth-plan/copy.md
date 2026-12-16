@@ -222,7 +222,7 @@ Share your website and contact details. Tell us what you want to sell, where you
 
 **02 · Schedule your consultation.**
 
-After you submit your brief, we’ll show you how to schedule your hour with Avi. We’ll email you about payment. The full plan and consultation cost $497 together.
+Choose a time with Avi and pay $497 through Stripe to confirm your booking. That one payment covers your full Growth Plan and a private, one-hour consultation.
 
 **03 · Put the plan to work.**
 
@@ -270,7 +270,7 @@ You pay $497 once. The hour is yours to work through the plan, question the evid
 
 **When am I charged?**
 
-Submitting your brief costs nothing. We’ll email you to arrange the one-time $497 payment before we start the research. There’s no second fee to open the report or attend the consultation.
+Submitting your brief doesn’t charge your card. You pay $497 once when you book your consultation. There’s no second fee to open the report or attend the consultation.
 
 ---
 

@@ -175,7 +175,7 @@ function screen() {
       "</div>"
     : "";
   const note = review
-    ? 'We’ll use your answers and public research to prepare your Growth Plan. You’ll get scheduling instructions next and payment details by email. You won’t be charged today. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>'
+    ? 'We’ll use your answers and public research to prepare your Growth Plan. Next, choose a time and pay $497 through Stripe to confirm your consultation. Submitting this brief won’t charge your card. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>'
     : step === 1
       ? "We’ll research your buyers and competitors. Please leave out private customer details."
       : 'Growth Plan + one-hour consultation · $497 once. When you continue, we’ll save your details so we can follow up about your plan. <a href="/legals/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>';

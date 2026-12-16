@@ -69,7 +69,7 @@ const { chromium } = require("playwright"),
       await p.waitForURL("**/growth-plan/thank-you");
       assert.match(
         await p.locator("#thanks").innerText(),
-        /no payment|haven’t been charged/i,
+        process.env.GROWTH_PLAN_BOOKING_URL ? /Pay \$497 through Stripe to confirm/ : /Email Avi for the booking link/,
       );
       const booking = p.locator("#thanks a[target='_blank']");
       if (process.env.GROWTH_PLAN_BOOKING_URL) {
@@ -83,7 +83,7 @@ const { chromium } = require("playwright"),
       assert.equal(await p.locator("[data-pay],[data-slot]").count(), 0);
       assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
-      console.log("PASS", width, "onboarding, reload, retry, manual follow-up");
+      console.log("PASS", width, "onboarding, reload, retry, booking handoff");
       await p.close();
     }
   } finally {

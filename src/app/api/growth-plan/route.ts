@@ -122,7 +122,7 @@ export async function POST(req: Request) {
     "90-day goal: " + goal,
     "Notes: " + (notes || "None"),
     "",
-    "$497 plan and one-hour consultation requested. No payment or appointment yet.",
+    "Brief received. Check GoHighLevel for a confirmed booking and successful $497 payment before starting research.",
   ].join("\n");
   const receipt: Receipt = receipts.get(reference) || {
     expires: now + 3600000,
