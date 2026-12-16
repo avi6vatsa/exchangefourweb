@@ -216,3 +216,8 @@ test("Only Avi and Devin are valid production alert destinations, even with stal
   assert.equal(web.length, 1);
   assert.equal(smtp.length, 0);
 });
+test("The retired alert address is blocked even in previews", async () => {
+  const h = mail({ recipient: "Dev@ExchangeFour.com" });
+  await assert.rejects(h.api.sendEnquiryNotification(null, lead));
+  assert.equal(h.web.length, 0);
+});

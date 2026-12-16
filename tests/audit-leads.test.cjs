@@ -169,3 +169,14 @@ test("The retired address cannot receive an automated audit report", async () =>
   assert.deepEqual(h.upstream, []);
   assert.deepEqual(h.crm, []);
 });
+test("Website CRM records only include the public origin", async () => {
+  const h = harness();
+  await h.send("website", {
+    website: "https://example.org/secret-path?token=private#fragment",
+  });
+  assert.equal(h.calls("/id1")[0].website, "https://example.org/");
+  assert.doesNotMatch(
+    JSON.stringify(h.crm),
+    /secret-path|token=private|#fragment/,
+  );
+});

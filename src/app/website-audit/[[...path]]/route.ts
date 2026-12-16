@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/seo-audit/schema";
 import { recordAuditLead, retiredAddress } from "@/lib/audit-leads";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
@@ -50,12 +51,12 @@ async function proxy(req: NextRequest) {
       method:req.method, headers, body, cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)
     });
     if (lead && response.status === 202) {
-      const website = /^https?:\/\//i.test(lead.website) ? lead.website : "https://" + lead.website;
+      const website = siteOrigin(lead.website) ?? "";
       recordAuditLead({
         name: lead.name, email: lead.email, attribution: null,
         audit: { title: "Website Audit", tag: "website-audit", website },
         message: [
-          "Name: " + lead.name, "Website: " + website, "Goal: " + lead.goal,
+          "Name: " + lead.name, website && "Website: " + website, "Goal: " + lead.goal,
           lead.audience && "Audience: " + lead.audience,
         ].filter(Boolean).join("\n"),
       });

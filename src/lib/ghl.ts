@@ -275,7 +275,7 @@ export async function captureEnquiry(
     // Store a submitted callback number on the note, never as SMS consent.
     const fields = {
       ...(enquiry.name && !record.firstName && !record.lastName ? splitName(enquiry.name) : {}),
-      ...(enquiry.audit && !record.website ? { website: enquiry.audit.website } : {}),
+      ...(enquiry.audit?.website && !record.website ? { website: enquiry.audit.website } : {}),
       ...(created === true
         ? {
             source: enquiry.audit?.title ?? sourceLabel(enquiry.attribution),

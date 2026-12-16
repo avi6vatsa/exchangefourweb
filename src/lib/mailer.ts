@@ -128,7 +128,8 @@ export async function sendEnquiryNotification(
         .filter(Boolean)
         .filter(
           (address) =>
-            process.env.NODE_ENV !== "production" || contactTeam.has(address),
+            address !== "dev@exchangefour.com" &&
+            (process.env.NODE_ENV !== "production" || contactTeam.has(address)),
         ),
     ),
   ];
