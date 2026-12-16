@@ -19,7 +19,7 @@ function load(id) {
   if (id === "@/lib/ghl")
     return {
       saveGrowthLead: async (contact) => started.push(contact),
-      saveGrowthBrief: async (email, body) => saved.push({ email, body }),
+      saveGrowthBrief: async ({ email }, body) => saved.push({ email, body }),
     };
   if (id === "@/lib/mailer")
     return {

@@ -153,7 +153,7 @@ export async function POST(req: Request) {
     receipt.running = Promise.all([
       receipt.saved
         ? null
-        : saveGrowthBrief(email, text).then(
+        : saveGrowthBrief({ contact, email, website }, text).then(
             (id) => {
               console.info("Growth Plan complete brief saved", contactRef(id));
               receipt.saved = true;

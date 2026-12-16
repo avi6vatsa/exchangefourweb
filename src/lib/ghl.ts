@@ -257,7 +257,8 @@ async function growthContact(email: string) {
   return {config, record: result.contact, created: result.new};
 }
 
-export async function saveGrowthLead(lead: {contact:string;website:string;email:string}) {
+type GrowthLead = {contact:string;website:string;email:string};
+async function ensureGrowthProfile(lead: GrowthLead) {
   const {config, record, created} = await growthContact(lead.email);
   const website = "https://" + lead.website;
   const fields: Record<string,string> = {};
@@ -267,6 +268,11 @@ export async function saveGrowthLead(lead: {contact:string;website:string;email:
   if (Object.keys(fields).length) {
     await call(config, "/contacts/" + record.id, {method:"PUT",body:fields});
   }
+  return {config,record};
+}
+export async function saveGrowthLead(lead:GrowthLead){
+  const {config,record}=await ensureGrowthProfile(lead);
+  const website="https://"+lead.website;
   await addNote(config,record.id,[
     "Growth Plan · Step 1 completed",
     "Name: "+lead.contact,
@@ -277,8 +283,8 @@ export async function saveGrowthLead(lead: {contact:string;website:string;email:
   return record.id;
 }
 
-export async function saveGrowthBrief(email:string,text:string){
-  const {config,record} = await growthContact(email);
+export async function saveGrowthBrief(lead:GrowthLead,text:string){
+  const {config,record} = await ensureGrowthProfile(lead);
   await addNote(config,record.id,text);
   return record.id;
 }
