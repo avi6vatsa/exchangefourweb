@@ -41,7 +41,15 @@ test("both free audit cards link directly to their forms without opening dialogs
     assert.ok(content.includes(label) && content.includes("Start audit"));
   }
   assert.doesNotMatch(offers, /<button|aria-haspopup|data-entry|target=|Preview audit/);
-  assert.match(sections, /<button[^>]*aria-haspopup="dialog"[^>]*>\s*Get Your 90-Day Growth Plan/);
+});
+
+test("the Growth Plan opens its standalone sales page directly in the same tab", () => {
+  const link = sections.match(/<a\b([^>]*)>\s*Get Your 90-Day Growth Plan/);
+  assert.ok(link, "Growth Plan needs a native link");
+  assert.match(link[1], /\bhref="\/growth-plan"/);
+  assert.doesNotMatch(link[1], /aria-haspopup|target=|onClick/);
+  assert.ok(!sections.includes("data-growth-plan"));
+  assert.ok(!source("components/home/HomeInteractions.js").includes("data-growth-plan"));
 });
 
 test("each homepage jump has one target and the service demo has three steps", () => {

@@ -255,38 +255,6 @@ function initialize(root) {
   $("#forward").onclick = () => paint((stage + 1) % 5);
   paint(0);
 
-  $("[data-growth-plan]").onclick = () => {
-    $("#detail").innerHTML = `
-      <div class="offer-sheet">
-        <small>$497</small>
-        <h3 id="modal-title">90-Day Growth Plan</h3>
-        <p>Decide where to invest your next marketing dollar and what to do first.</p>
-        <div class="illustration">
-          <div class="report">
-            <small>Example priorities</small>
-            <div class="milestone"><b>Day 1</b><i></i>Test evening appointments</div>
-            <div class="milestone"><b>Day 31</b><i></i>Launch local search ads</div>
-            <div class="milestone"><b>Day 61</b><i></i>Shift spend to paid jobs</div>
-          </div>
-          <span class="floatmark" aria-hidden="true">
-            <svg class="motif" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
-              <path d="M4 13 20 5 36 13 20 21Z M4 20 20 28 36 20M4 27 20 35 36 27"/>
-            </svg>
-          </span>
-          <span class="floatcheck" aria-hidden="true">✓</span>
-        </div>
-        <ul>
-          <li>Identify your best buyers from research and competitor reviews.</li>
-          <li>Set spending limits based on your sales and margins.</li>
-          <li>Get an interactive 90-day plan for offers, ads, email and texts.</li>
-        </ul>
-        <a class="action primary" target="_blank" rel="noopener" href="/contact">Request a Growth Plan call ↗</a>
-        <span class="reassure">Start with a conversation about your business. No payment here.</span>
-      </div>`;
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  };
-
   dialog.onclick = (e) => {
     if (e.target !== dialog) return;
     const b = dialog.getBoundingClientRect();

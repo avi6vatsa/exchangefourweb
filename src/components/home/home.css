@@ -3564,41 +3564,6 @@ body:has(#exchange-home) {
   font-size: clamp(25px, 3vw, 36px);
   margin: 8px 26px 0 0;
 }
-:where(body:has(#exchange-home)) #detail .offer-sheet {
-  text-align: center;
-}
-:where(body:has(#exchange-home)) .offer-sheet > small {
-  display: inline-block;
-  background: var(--wash);
-  border-radius: 7px;
-  padding: 4px 9px;
-  font-weight: 620;
-  color: #2e6195;
-}
-:where(body:has(#exchange-home)) .offer-sheet #modal-title {
-  margin: 10px auto 0;
-  max-width: 98%;
-}
-:where(body:has(#exchange-home)) .offer-sheet > p {
-  font-size: 16px;
-  max-width: 380px;
-  margin: 10px auto 18px;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-:where(body:has(#exchange-home)) .illustration {
-  position: relative;
-  background:
-    radial-gradient(#7eb1da57 0.85px, transparent 1px) 0 0/15px 15px,
-    linear-gradient(160deg, #f4f8fc, #e0ecf6);
-  border-radius: 17px;
-  isolation: isolate;
-  padding: 24px 12%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-:where(body:has(#exchange-home)) .illustration:before,
 :where(body:has(#exchange-home)) .callmap:before {
   content: "";
   pointer-events: none;
@@ -3609,8 +3574,6 @@ body:has(#exchange-home) {
   transform: rotate(-14deg);
   z-index: -1;
 }
-:where(body:has(#exchange-home)) .floatmark,
-:where(body:has(#exchange-home)) .floatcheck,
 :where(body:has(#exchange-home)) .callmap > span {
   display: grid;
   place-items: center;
@@ -3627,11 +3590,6 @@ body:has(#exchange-home) {
     0 3px 0 #bed8ec,
     0 10px 18px #2e61951c;
 }
-:where(body:has(#exchange-home)) .floatmark .motif {
-  width: 78%;
-  height: 78%;
-}
-:where(body:has(#exchange-home)) .floatcheck,
 :where(body:has(#exchange-home)) .callmap > span:last-child {
   top: auto;
   left: auto;
@@ -3646,7 +3604,6 @@ body:has(#exchange-home) {
   transform: rotate(11deg);
   font-size: 23px;
 }
-:where(body:has(#exchange-home)) .report,
 :where(body:has(#exchange-home)) .callmap > div {
   width: 100%;
   background: white;
@@ -3662,46 +3619,12 @@ body:has(#exchange-home) {
   text-align: left;
   gap: 6px;
 }
-:where(body:has(#exchange-home)) .report small,
 :where(body:has(#exchange-home)) .callmap b {
   font: 600 10px/1.4 var(--micro);
   letter-spacing: 0.06em;
   color: #418cc9;
   text-transform: uppercase;
 }
-:where(body:has(#exchange-home)) .report b {
-  color: #2e6195;
-}
-:where(body:has(#exchange-home)) .milestone {
-  display: grid;
-  grid-template-columns: 48px 10px 1fr;
-  gap: 10px;
-  align-items: center;
-  line-height: 1.3;
-  min-height: 34px;
-}
-:where(body:has(#exchange-home)) .milestone b {
-  font-size: 13px;
-}
-:where(body:has(#exchange-home)) .milestone i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--wash);
-  position: relative;
-}
-:where(body:has(#exchange-home)) .milestone:not(:last-child) i:after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  height: 29px;
-  width: 1px;
-  left: 3px;
-  background: #a2c7e5;
-}
-:where(body:has(#exchange-home)) .offer-sheet ul,
 :where(body:has(#exchange-home)) .callmap ul {
   display: grid;
   text-align: left;
@@ -3712,13 +3635,11 @@ body:has(#exchange-home) {
   font-size: 15px;
   line-height: 1.36;
 }
-:where(body:has(#exchange-home)) .offer-sheet li,
 :where(body:has(#exchange-home)) .callmap li {
   display: flex;
   gap: 10px;
   align-items: baseline;
 }
-:where(body:has(#exchange-home)) .offer-sheet li:before,
 :where(body:has(#exchange-home)) .callmap li:before {
   content: "✓";
   flex: none;
@@ -3731,20 +3652,6 @@ body:has(#exchange-home) {
   color: var(--accent);
   background: var(--wash);
   font-weight: 750;
-}
-:where(body:has(#exchange-home)) #detail .offer-sheet .action {
-  width: 100%;
-  background: var(--accent);
-  color: white;
-  margin: 18px auto 12px;
-}
-:where(body:has(#exchange-home)) #detail .offer-sheet .action:hover {
-  background: var(--deep);
-}
-:where(body:has(#exchange-home)) .reassure {
-  display: block;
-  color: #586175;
-  font-size: 13px;
 }
 :where(body:has(#exchange-home)) .v0 .home-closing h2 {
   margin-bottom: 20px;
@@ -3801,44 +3708,14 @@ body:has(#exchange-home) {
     padding: 18px;
     max-height: 92svh;
   }
-  :where(body:has(#exchange-home)) .offer-sheet #modal-title {
-    font-size: 25px;
-  }
   :where(body:has(#exchange-home)) dialog form button {
     margin-right: -4px;
     margin-top: -4px;
   }
-  :where(body:has(#exchange-home)) .offer-sheet > p {
-    font-size: 14px;
-    margin-bottom: 13px;
-  }
-  :where(body:has(#exchange-home)) .illustration {
-    padding: 18px 7%;
-  }
-  :where(body:has(#exchange-home)) .floatmark {
-    left: 2.5%;
-  }
-  :where(body:has(#exchange-home)) .floatcheck {
-    right: 3%;
-    font-size: 15px;
-  }
-  :where(body:has(#exchange-home)) .report {
-    font-size: 13px;
-    gap: 5px;
-    padding: 13px 10%;
-  }
-  :where(body:has(#exchange-home)) .offer-sheet ul,
   :where(body:has(#exchange-home)) .callmap ul {
     font-size: 14px;
     margin: 14px 0;
     padding: 0;
-  }
-  :where(body:has(#exchange-home)) .milestone {
-    grid-template-columns: 41px 8px 1fr;
-    gap: 6px;
-  }
-  :where(body:has(#exchange-home)) .milestone b {
-    font-size: 12px;
   }
   :where(body:has(#exchange-home)) .callmap {
     padding: 28px 7%;
@@ -3857,46 +3734,13 @@ body:has(#exchange-home) {
   }
 }
 @media (max-width: 375px) {
-  :where(body:has(#exchange-home)) .callmap ul,
-  :where(body:has(#exchange-home)) .offer-sheet ul {
+  :where(body:has(#exchange-home)) .callmap ul {
     font-size: 13px;
-  }
-  :where(body:has(#exchange-home)) .report small {
-    font-size: 9px;
-  }
-  :where(body:has(#exchange-home)) .milestone {
-    font-size: 12px;
-  }
-  :where(body:has(#exchange-home)) .illustration {
-    padding-inline: 3%;
-  }
-  :where(body:has(#exchange-home)) .floatmark {
-    top: 2%;
-    left: 0;
-    width: 10%;
-  }
-  :where(body:has(#exchange-home)) .floatcheck {
-    bottom: 6%;
-    right: 1%;
-    width: 8%;
-  }
-  :where(body:has(#exchange-home)) .report {
-    padding-inline: 7%;
   }
 }
 @media (max-height: 750px) {
   :where(body:has(#exchange-home)) dialog {
     max-height: 95svh;
-  }
-  :where(body:has(#exchange-home)) .illustration {
-    padding-block: 14px;
-  }
-  :where(body:has(#exchange-home)) .offer-sheet ul {
-    margin: 12px 0;
-    gap: 6px;
-  }
-  :where(body:has(#exchange-home)) .offer-sheet > p {
-    margin: 8px auto 12px;
   }
 }
 
@@ -4564,27 +4408,6 @@ body:has(#exchange-home) {
 }
 :where(body:has(#exchange-home)) .digit > span {
   display: inline-block;
-}
-:where(body:has(#exchange-home)) .floatmark {
-  color: var(--accent);
-}
-@media (min-width: 601px) {
-  :where(body:has(#exchange-home)) .floatmark {
-    left: 4%;
-  }
-}
-@media (max-width: 600px) {
-  :where(body:has(#exchange-home)) .floatmark {
-    left: 1.3%;
-    top: 3%;
-  }
-  :where(body:has(#exchange-home)) .floatcheck {
-    right: 2%;
-    bottom: 6%;
-  }
-  :where(body:has(#exchange-home)) .milestone {
-    min-height: 36px;
-  }
 }
 @media (min-width: 721px) and (max-aspect-ratio: 4/5) and (min-height: 950px) {
   :where(body:has(#exchange-home)) .v0 .front {

@@ -82,11 +82,7 @@ export default function HomeSections() {
                       <path d="M5 12h14m-6-6 6 6-6 6" />
                     </svg>
                   </button>
-                  <button
-                    className="primary action"
-                    data-growth-plan=""
-                    aria-haspopup="dialog"
-                  >
+                  <a className="primary action" href="/growth-plan">
                     Get Your 90-Day Growth Plan
                     <svg
                       width="21"
@@ -101,7 +97,7 @@ export default function HomeSections() {
                     >
                       <path d="M5 12h14m-6-6 6 6-6 6" />
                     </svg>
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>
