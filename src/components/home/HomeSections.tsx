@@ -84,7 +84,7 @@ export default function HomeSections() {
                   </button>
                   <button
                     className="primary action"
-                    data-entry="2"
+                    data-growth-plan=""
                     aria-haspopup="dialog"
                   >
                     Get Your 90-Day Growth Plan
@@ -108,11 +108,7 @@ export default function HomeSections() {
             <div className="start">
               <div className="pick">Start with a free audit</div>
               <div className="entries" id="offers">
-                <button
-                  className="entry app"
-                  aria-haspopup="dialog"
-                  data-entry="0"
-                >
+                <Link className="entry app" href="/seo-audit" prefetch={false}>
                   <span className="entrytop">
                     <span>
                       <svg
@@ -144,7 +140,7 @@ export default function HomeSections() {
                     of you.
                   </span>
                   <span className="link">
-                    Preview audit{" "}
+                    Start audit{" "}
                     <svg
                       width="21"
                       height="21"
@@ -159,12 +155,9 @@ export default function HomeSections() {
                       <path d="M5 12h14m-6-6 6 6-6 6" />
                     </svg>
                   </span>
-                </button>
-                <button
-                  className="entry app"
-                  aria-haspopup="dialog"
-                  data-entry="1"
-                >
+                </Link>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The audit proxy returns standalone HTML, so it requires document navigation. */}
+                <a className="entry app" href="/website-audit">
                   <span className="entrytop">
                     <span>
                       <svg
@@ -208,7 +201,7 @@ export default function HomeSections() {
                     enquiries and sales.
                   </span>
                   <span className="link">
-                    Preview audit{" "}
+                    Start audit{" "}
                     <svg
                       width="21"
                       height="21"
@@ -223,7 +216,7 @@ export default function HomeSections() {
                       <path d="M5 12h14m-6-6 6 6-6 6" />
                     </svg>
                   </span>
-                </button>
+                </a>
               </div>
             </div>
           </div>

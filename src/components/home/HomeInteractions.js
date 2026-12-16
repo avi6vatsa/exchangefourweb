@@ -4,35 +4,6 @@ import { scrollToHomeSection as go } from "@/lib/homeNavigation";
 
 // Only fixed examples and offer data are used to render the demos.
 // No CRM records are read or written.
-const offersData = [
-  [
-    "SEO & AI Search Audit",
-    "Free",
-    "See where Google and AI recommend your competitors instead of you.",
-    "See where you rank on Google, which competitors AI recommends and what to fix first.",
-    "Preview audit",
-    "/seo-audit",
-    6,
-  ],
-  [
-    "Website Audit",
-    "Free",
-    "Find the three changes that could turn more visits into enquiries and sales.",
-    "Get a visual review of your site, a rewritten headline and three fixes to try first.",
-    "Preview audit",
-    "/website-audit",
-    15,
-  ],
-  [
-    "90-Day Growth Plan",
-    "$497",
-    "What should you invest in next, and in what order?",
-    "We study your buyers, competitors and margins to map your offers, campaigns and follow-up for the next 90 days.",
-    "Explore the plan",
-    "",
-    1,
-  ],
-];
 const stages = [
   [
     "Your customers",
@@ -283,104 +254,39 @@ function initialize(root) {
   $("#backstage").onclick = () => paint(Math.max(stage - 1, 0));
   $("#forward").onclick = () => paint((stage + 1) % 5);
   paint(0);
-  function previewOffer(k) {
-    const icon =
-      k === 2
-        ? '<svg class="motif" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 13 20 5 36 13 20 21Z M4 20 20 28 36 20M4 27 20 35 36 27"/></svg>'
-        : all(".entry .motif")[k].outerHTML;
-    const cards = [
-      '<div class="query">“Evening cleaners near me”</div><div class="finding"><span>Google Maps</span><strong>Listed</strong></div><div class="finding"><span>AI recommendations</span><strong>Missing</strong></div><div class="fix">Add evening hours to the service page.</div>',
-      '<span class="before">Quality cleaning you can trust.</span><span class="rewrite">Come home to a clean house, even after 6 pm.</span><span class="mini-action">See evening openings →</span>',
-      [
-        "Test evening appointments",
-        "Launch local search ads",
-        "Shift spend to paid jobs",
-      ]
-        .map(
-          (t, i) =>
-            '<div class="milestone"><b>Day ' +
-            (i * 30 + 1) +
-            "</b><i></i>" +
-            t +
-            "</div>",
-        )
-        .join(""),
-    ];
-    return (
-      '<div class="illustration case' +
-      k +
-      '"><div class="report"><small>' +
-      [
-        "Example search report",
-        "Example homepage rewrite",
-        "Example priorities",
-      ][k] +
-      "</small>" +
-      cards[k] +
-      '</div><span class="floatmark" aria-hidden="true">' +
-      icon +
-      '</span><span class="floatcheck" aria-hidden="true">✓</span></div>'
-    );
-  }
-  all("[data-entry]").forEach(
-    (el) =>
-      (el.onclick = () => {
-        const k = Number(el.dataset.entry);
-        const [name, price, , , , url] = offersData[k];
-        const details = [
-          [
-            "See where you rank on Google and Maps.",
-            "Compare the businesses AI recommends.",
-            "Get a list of fixes in priority order by email.",
-          ],
-          [
-            "See your site through a visitor’s eyes on desktop and mobile.",
-            "Get a new headline and call to action.",
-            "Try three changes that make it easier to enquire or buy.",
-          ],
-          [
-            "Identify your best buyers from research and competitor reviews.",
-            "Set spending limits based on your sales and margins.",
-            "Get an interactive 90-day plan for offers, ads, email and texts.",
-          ],
-        ];
-        const intro = [
-          "Find out who shows up when someone looks for a business like yours.",
-          "Find out what’s getting in the way of your next enquiry or sale.",
-          "Decide where to invest your next marketing dollar and what to do first.",
-        ][k];
-        const action = [
-          "Start free SEO audit",
-          "Start free website audit",
-          "Request a Growth Plan call",
-        ][k];
-        const contact = "/contact";
-        $("#detail").innerHTML =
-          '<div class="offer-sheet"><small>' +
-          price +
-          '</small><h3 id="modal-title">' +
-          name +
-          "</h3><p>" +
-          intro +
-          "</p>" +
-          previewOffer(k) +
-          "<ul>" +
-          details[k].map((t) => "<li>" + t + "</li>").join("") +
-          '</ul><a class="action primary" target="_blank" rel="noopener" href="' +
-          (url || contact) +
-          '">' +
-          action +
-          " ↗</a>" +
-          (url
-            ? '<span class="reassure">No call required. <a href="' +
-              contact +
-              '" target="_blank" rel="noopener">Request a call to review your results ↗</a></span>'
-            : '<span class="reassure">Start with a conversation about your business. No payment here.</span>') +
-          "</div>";
-        dialog.showModal();
-        dialog.scrollTop = 0;
-      }),
-  );
+
+  $("[data-growth-plan]").onclick = () => {
+    $("#detail").innerHTML = `
+      <div class="offer-sheet">
+        <small>$497</small>
+        <h3 id="modal-title">90-Day Growth Plan</h3>
+        <p>Decide where to invest your next marketing dollar and what to do first.</p>
+        <div class="illustration">
+          <div class="report">
+            <small>Example priorities</small>
+            <div class="milestone"><b>Day 1</b><i></i>Test evening appointments</div>
+            <div class="milestone"><b>Day 31</b><i></i>Launch local search ads</div>
+            <div class="milestone"><b>Day 61</b><i></i>Shift spend to paid jobs</div>
+          </div>
+          <span class="floatmark" aria-hidden="true">
+            <svg class="motif" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+              <path d="M4 13 20 5 36 13 20 21Z M4 20 20 28 36 20M4 27 20 35 36 27"/>
+            </svg>
+          </span>
+          <span class="floatcheck" aria-hidden="true">✓</span>
+        </div>
+        <ul>
+          <li>Identify your best buyers from research and competitor reviews.</li>
+          <li>Set spending limits based on your sales and margins.</li>
+          <li>Get an interactive 90-day plan for offers, ads, email and texts.</li>
+        </ul>
+        <a class="action primary" target="_blank" rel="noopener" href="/contact">Request a Growth Plan call ↗</a>
+        <span class="reassure">Start with a conversation about your business. No payment here.</span>
+      </div>`;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+
   dialog.onclick = (e) => {
     if (e.target !== dialog) return;
     const b = dialog.getBoundingClientRect();

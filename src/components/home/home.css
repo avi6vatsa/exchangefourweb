@@ -3669,47 +3669,8 @@ body:has(#exchange-home) {
   color: #418cc9;
   text-transform: uppercase;
 }
-:where(body:has(#exchange-home)) .report .query {
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  font-weight: 600;
-}
-:where(body:has(#exchange-home)) .report .finding {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  font-size: 13px;
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-}
-:where(body:has(#exchange-home)) .finding strong,
-:where(body:has(#exchange-home)) .report .fix,
 :where(body:has(#exchange-home)) .report b {
   color: #2e6195;
-}
-:where(body:has(#exchange-home)) .report .fix {
-  font-size: 13px;
-  line-height: 1.3;
-  font-weight: 540;
-}
-:where(body:has(#exchange-home)) .report .before {
-  text-decoration: line-through;
-  color: #6a7286;
-  font-size: 13px;
-}
-:where(body:has(#exchange-home)) .report .rewrite {
-  font-size: 22px;
-  font-weight: 580;
-  letter-spacing: -0.05em;
-  line-height: 1.12;
-}
-:where(body:has(#exchange-home)) .report .mini-action {
-  padding: 6px 12px;
-  font-weight: 560;
-  border-radius: 50px;
-  background: var(--wash);
-  color: #2e6195;
-  font-size: 13px;
 }
 :where(body:has(#exchange-home)) .milestone {
   display: grid;
@@ -3784,15 +3745,6 @@ body:has(#exchange-home) {
   display: block;
   color: #586175;
   font-size: 13px;
-}
-:where(body:has(#exchange-home)) #detail .reassure a {
-  color: #2e6195;
-  font-weight: 560;
-  display: inline;
-  margin: 0;
-}
-:where(body:has(#exchange-home)) .reassure a:hover {
-  text-decoration: underline;
 }
 :where(body:has(#exchange-home)) .v0 .home-closing h2 {
   margin-bottom: 20px;
@@ -3874,16 +3826,6 @@ body:has(#exchange-home) {
     font-size: 13px;
     gap: 5px;
     padding: 13px 10%;
-  }
-  :where(body:has(#exchange-home)) .report .query,
-  :where(body:has(#exchange-home)) .report .rewrite {
-    font-size: 17px;
-  }
-  :where(body:has(#exchange-home)) .report .finding,
-  :where(body:has(#exchange-home)) .report .fix,
-  :where(body:has(#exchange-home)) .report .before,
-  :where(body:has(#exchange-home)) .report .mini-action {
-    font-size: 12px;
   }
   :where(body:has(#exchange-home)) .offer-sheet ul,
   :where(body:has(#exchange-home)) .callmap ul {
@@ -4639,10 +4581,6 @@ body:has(#exchange-home) {
   :where(body:has(#exchange-home)) .floatcheck {
     right: 2%;
     bottom: 6%;
-  }
-  :where(body:has(#exchange-home)) #detail .reassure a {
-    display: block;
-    margin-top: 5px;
   }
   :where(body:has(#exchange-home)) .milestone {
     min-height: 36px;

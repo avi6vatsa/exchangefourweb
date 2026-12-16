@@ -18,11 +18,30 @@ test("home shows the approved headline, two actions and two free audits", () => 
   ]) {
     assert.ok(sections.includes(text), "Missing " + text);
   }
-  assert.equal([...sections.matchAll(/data-entry="\d"/g)].length, 3);
   assert.doesNotMatch(
     sections,
     /data-beat|AI marketing &amp; automation agency|US only/i,
   );
+});
+
+test("both free audit cards link directly to their forms without opening dialogs", () => {
+  const offers = sections.split('id="offers">')[1].split("</div>")[0];
+  const links = [...offers.matchAll(/<(Link|a)\b([^>]*)>([\s\S]*?)<\/\1>/g)];
+  assert.equal(links.length, 2);
+  // The website audit proxy serves an HTML document, not a Next page.
+  assert.equal(links[1][1], "a");
+  const expected = [
+    ["/seo-audit", "SEO &amp; AI Search Audit"],
+    ["/website-audit", "Website Audit"],
+  ];
+  for (const [index, [, , attrs, content]] of links.entries()) {
+    const [path, label] = expected[index];
+    assert.ok(attrs.includes('href="' + path + '"'));
+    assert.ok(attrs.includes('className="entry app"'));
+    assert.ok(content.includes(label) && content.includes("Start audit"));
+  }
+  assert.doesNotMatch(offers, /<button|aria-haspopup|data-entry|target=|Preview audit/);
+  assert.match(sections, /<button[^>]*aria-haspopup="dialog"[^>]*>\s*Get Your 90-Day Growth Plan/);
 });
 
 test("each homepage jump has one target and the service demo has three steps", () => {
