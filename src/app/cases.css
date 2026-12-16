@@ -42,7 +42,13 @@
    on open so the panel is interactive as it appears.
    ========================================================================== */
 
+.home-shortcuts {
+  display: none;
+}
+
 .menu_panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-16px);

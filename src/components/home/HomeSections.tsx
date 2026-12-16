@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { HOME_SHORTCUTS } from "@/lib/homeNavigation";
 
 // Pinned sections stay under .contents so GSAP can move nodes into pin spacers
 // without changing the React-owned parent when the homepage unmounts.
@@ -17,12 +18,10 @@ export default function HomeSections() {
             unoptimized
           />
         </button>
-        <nav>
-          <button data-go="services">Services</button>
-          <button data-go="journey">How it works</button>
-          <button data-go="industries">Industries</button>
-          <button data-go="software">Software</button>
-          <button data-go="results">Results</button>
+        <nav aria-label="On this page">
+          {HOME_SHORTCUTS.map(({ id, label }) => (
+            <button key={id} data-go={id}>{label}</button>
+          ))}
         </nav>
         <div>
           <a
@@ -46,21 +45,6 @@ export default function HomeSections() {
               <path d="M5 19L19 5M7 5h12v12" />
             </svg>
           </a>
-          <button id="menu" aria-label="Toggle menu" aria-expanded="false">
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.65"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 6h18M3 12h18M3 18h18" />
-            </svg>
-          </button>
         </div>
       </header>
       <div className="contents">
@@ -465,7 +449,7 @@ export function HomeDetails() {
   return (
     <>
       <div id="more">
-        <section id="services" className="block">
+        <section id="services" tabIndex={-1} className="block">
           <h2>Attract. Engage. Convert.</h2>
           <p className="invitation">
             Choose a business and play the customer. See how your answers change
@@ -861,7 +845,7 @@ export function HomeDetails() {
             </button>
           </details>
         </section>
-        <section id="journey" className="block">
+        <section id="journey" tabIndex={-1} className="block">
           <span className="tag">
             <svg
               width="21"
@@ -1046,7 +1030,7 @@ export function HomeDetails() {
             </div>
           </div>
         </section>
-        <section id="industries" className="block">
+        <section id="industries" tabIndex={-1} className="block">
           <span className="tag">
             <svg
               width="21"
@@ -1193,7 +1177,7 @@ export function HomeDetails() {
             </div>
           </div>
         </section>
-        <section id="software" className="block">
+        <section id="software" tabIndex={-1} className="block">
           <span className="tag">
             <svg
               width="21"
@@ -1575,7 +1559,7 @@ export function HomeDetails() {
             </div>
           </div>
         </section>
-        <section className="block" id="results">
+        <section className="block" id="results" tabIndex={-1}>
           <span className="tag">
             <svg
               width="21"

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { scrollToHomeSection as go } from "@/lib/homeNavigation";
 
 // Only fixed examples and offer data are used to render the demos.
 // No CRM records are read or written.
@@ -149,22 +150,7 @@ function initialize(root) {
     dialog = $("dialog");
   let industry = 0,
     step = 0;
-  function go(id) {
-    $(".mast").classList.remove("show");
-    $("#menu").setAttribute("aria-expanded", false);
-    const t = document.getElementById(id);
-    if (!t) return;
-    if (window.__lenis) window.__lenis.resize?.();
-    if (window.__lenis)
-      window.__lenis.scrollTo(t, { immediate: true, force: true, offset: -70 });
-    else t.scrollIntoView();
-  }
   all("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
-  $("#menu").onclick = () =>
-    $("#menu").setAttribute(
-      "aria-expanded",
-      $(".mast").classList.toggle("show"),
-    );
   function draw() {
     const s = examples[industry];
     all("[data-field]").forEach((n) => (n.textContent = s[n.dataset.field]));

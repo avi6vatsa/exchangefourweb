@@ -30,6 +30,9 @@ test("each homepage jump has one target and the service demo has three steps", (
   const destinations = [...sections.matchAll(/data-go="([^"]+)"/g)].map(
     (m) => m[1],
   );
+  const shortcuts = source("lib/homeNavigation.ts");
+  assert.ok(sections.includes("HOME_SHORTCUTS.map"));
+  for (const match of shortcuts.matchAll(/\{ id: "([^"]+)"/g)) destinations.push(match[1]);
   for (const id of ["services", "journey", "industries", "software", "results"])
     assert.ok(destinations.includes(id), id);
   for (const id of destinations)
@@ -57,4 +60,19 @@ test("footer navigation resets the GSAP scroll cache before remeasuring the dest
   const sync = driver.indexOf("ScrollTrigger.getScrollFunc(window)(");
   assert.ok(sync >= 0, "Sync the new viewport position with GSAP");
   assert.ok(sync < driver.indexOf("ScrollTrigger.refresh()"));
+});
+
+test("the original site menu stays available alongside the homepage shortcuts", () => {
+  const navbar = source("components/Navbar.tsx");
+  const style = source("components/home/home.css");
+  assert.match(source("app/layout.tsx"), /<Navbar \/>/);
+  assert.doesNotMatch(style, /\.navbar_component\s*\{[^}]*display:\s*none/);
+  // The menu icon also uses Tailwind's block utility. Page section padding
+  // must apply only to elements inside the homepage content.
+  assert.doesNotMatch(style, /:where\(body:has\(#exchange-home\)\) \.block\b/);
+  assert.doesNotMatch(sections, /id="menu"/);
+  const routes = [...navbar.matchAll(/\{ href: "([^"]+)", label:/g)].map((m) => m[1]);
+  assert.deepEqual(routes, ["/", "/about", "/services", "/case-studies", "/blog", "/contact"]);
+  assert.ok(navbar.includes("HOME_SHORTCUTS.map"));
+  assert.ok(navbar.includes("mailto:avi@exchangefour.com"));
 });

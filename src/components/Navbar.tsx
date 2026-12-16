@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getLenis, HOME_SHORTCUTS, scrollToHomeSection } from "@/lib/homeNavigation";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -34,11 +35,18 @@ export default function Navbar() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
+  const shortcutTarget = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const lenis = getLenis();
+    const resume = lenis && !lenis.isStopped;
+    if (resume) lenis.stop();
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      if (resume) lenis.start();
     };
   }, [open]);
 
@@ -64,7 +72,8 @@ export default function Navbar() {
       return buttonRef.current ? [buttonRef.current, ...inPanel] : inPanel;
     };
 
-    focusable()[1]?.focus();
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+    focusable()[1]?.focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -85,14 +94,28 @@ export default function Navbar() {
       }
     }
 
+    // Header controls remain visible above the panel on every page.
+    function onHeaderClick(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest(".mast, .topb")) {
+        setOpen(false);
+      }
+    }
+
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("click", onHeaderClick);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("click", onHeaderClick);
+    };
   }, [open]);
 
-  // Closing must hand focus back to what opened it, or focus falls to the top
-  // of the document and a keyboard visitor starts over.
+  // After a shortcut, Tab should continue inside the selected section.
+  // Dismissing the menu without choosing a section returns to the toggle.
   useEffect(() => {
-    if (wasOpen.current && !open) buttonRef.current?.focus();
+    if (wasOpen.current && !open) {
+      (shortcutTarget.current ?? buttonRef.current)?.focus({ preventScroll: true });
+      shortcutTarget.current = null;
+    }
     wasOpen.current = open;
   }, [open]);
 
@@ -143,6 +166,7 @@ export default function Navbar() {
           hides it, delayed by the fade length so the exit is not cut off. */}
       <div
         ref={panelRef}
+        data-lenis-prevent=""
         id={menuId}
         role="dialog"
         aria-modal="true"
@@ -169,7 +193,12 @@ export default function Navbar() {
                    "/" was not enough: the Services link fetched the same
                    chunk. */
                 prefetch={GSAP_ROUTES.has(link.href) ? false : undefined}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  if (pathname === "/" && link.href === "/") {
+                    scrollToHomeSection("top");
+                  }
+                }}
                 aria-current={pathname === link.href ? "page" : undefined}
                 className={`text-4xl font-medium transition-colors ${
                   pathname === link.href
@@ -182,6 +211,24 @@ export default function Navbar() {
             </div>
           ))}
         </nav>
+        {pathname === "/" && (
+          <nav aria-label="Homepage sections" className="home-shortcuts">
+            <span>On this page</span>
+            {HOME_SHORTCUTS.map(({ id, label }) => (
+              <button
+                type="button"
+                key={id}
+                data-section={id}
+                onClick={() => {
+                  shortcutTarget.current = scrollToHomeSection(id);
+                  setOpen(false);
+                }}
+              >
+                {id === "services" ? "Services demo" : label}
+              </button>
+            ))}
+          </nav>
+        )}
         <a
           href="mailto:avi@exchangefour.com"
           className="text-sm text-text-muted-on-dark"

@@ -6,6 +6,8 @@
   font-weight: 100 900;
 }
 body:has(#exchange-home) {
+  --home-header-height: 78px;
+  --home-logo-left: max(76px, 6vw);
   --paper: #fff;
   --ink: #12151c;
   --accent: #2e6195;
@@ -35,8 +37,27 @@ body:has(#exchange-home) {
 body:has(#exchange-home).dark {
   background: var(--deep);
 }
-:where(body:has(#exchange-home)) .navbar_component {
-  display: none !important;
+/* The shared menu sits above the homepage header. Its bar is transparent
+   so only the toggle and the open panel receive pointer events. */
+body:has(#exchange-home) .navbar_component {
+  z-index: 106;
+}
+body:has(#exchange-home) .navbar {
+  height: var(--home-header-height);
+  padding-left: calc(var(--home-logo-left) - 52px);
+  border: 0;
+}
+body:has(#exchange-home) .menu-button span {
+  background-color: var(--ink);
+}
+body:has(#exchange-home) .menu_panel {
+  top: var(--home-header-height);
+}
+body:has(#exchange-home) .menu_panel :is(a, button):hover {
+  color: white;
+}
+body:has(#exchange-home) .menu_panel :focus-visible {
+  outline-color: white;
 }
 :where(body:has(#exchange-home)) button,
 :where(body:has(#exchange-home)) a {
@@ -131,12 +152,12 @@ body:has(#exchange-home).dark {
 }
 :where(body:has(#exchange-home)) .mast {
   width: 100%;
-  height: 78px;
+  height: var(--home-header-height);
   position: fixed;
   top: 0;
   left: 0;
   z-index: 105;
-  padding: 0 6%;
+  padding: 0 6% 0 var(--home-logo-left);
   background: color-mix(in srgb, var(--paper) 91%, transparent);
   backdrop-filter: blur(16px);
   justify-content: space-between;
@@ -191,9 +212,6 @@ body:has(#exchange-home).dark {
 :where(body:has(#exchange-home)) .mast .action {
   font-size: 14px;
   padding: 11px 19px;
-}
-:where(body:has(#exchange-home)) #menu {
-  display: none;
 }
 :where(body:has(#exchange-home)) .hero_section {
   height: 100svh;
@@ -651,12 +669,12 @@ body:has(#exchange-home).dark {
   color: var(--ink);
   z-index: 6;
 }
-:where(body:has(#exchange-home)) .block,
+:where(#exchange-home) .block,
 :where(body:has(#exchange-home)) .home-closing {
   padding: clamp(65px, 7vw, 150px) max(7vw, (100vw - 1220px)/2);
   border-bottom: 1px solid var(--line);
 }
-:where(body:has(#exchange-home)) .block > h2,
+:where(#exchange-home) .block > h2,
 :where(body:has(#exchange-home)) .home-closing h2,
 :where(body:has(#exchange-home)) #estimate h2 {
   margin: 18px 0 46px;
@@ -924,7 +942,7 @@ body:has(#exchange-home).dark {
   :where(body:has(#exchange-home)) .node {
     padding: 10px;
   }
-  :where(body:has(#exchange-home)) .block,
+  :where(#exchange-home) .block,
   :where(body:has(#exchange-home)) .home-closing {
     padding-inline: 5vw;
   }
@@ -939,30 +957,48 @@ body:has(#exchange-home).dark {
   }
 }
 @media (max-width: 991px) {
+  body:has(#exchange-home) {
+    --home-header-height: 62px;
+    --home-logo-left: calc(4vw + 46px);
+  }
   :where(body:has(#exchange-home)) .mast {
-    height: 62px;
-    padding: 0 4vw;
+    padding-right: 4vw;
   }
   :where(body:has(#exchange-home)) .mast nav {
     display: none;
   }
-  :where(body:has(#exchange-home)) .mast.show nav {
-    display: flex;
-    position: absolute;
-    inset: 100% 0 auto;
-    background: var(--paper);
-    border-radius: 0;
-    padding: 22px 5%;
-    flex-direction: column;
-    align-items: stretch;
-    box-shadow: 0 12px 20px #1a356110;
+  body:has(#exchange-home) .menu_panel {
+    gap: clamp(12px, 10svh - 45px, 24px);
+    padding: clamp(14px, 10svh - 42px, 24px) max(24px, 5vw);
   }
-  :where(body:has(#exchange-home)) .mast nav button {
-    text-align: left;
-    padding: 8px;
+  body:has(#exchange-home) .menu_panel nav[aria-label="Primary"] {
+    gap: 8px;
   }
-  :where(body:has(#exchange-home)) #menu {
+  body:has(#exchange-home) .menu_link_wrapper a {
     display: block;
+    font-size: clamp(26px, 4svh, 36px);
+    line-height: 1.35;
+  }
+  body:has(#exchange-home) .home-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 12px;
+    border-top: 1px solid #ffffff36;
+    padding-top: 20px;
+  }
+  body:has(#exchange-home) .home-shortcuts span {
+    grid-column: 1 / -1;
+    margin-bottom: 8px;
+    color: #b3c5da;
+    font: 500 11px Menlo, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  body:has(#exchange-home) .home-shortcuts button {
+    min-height: 44px;
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: left;
   }
   :where(body:has(#exchange-home)) .brand {
     font-size: 19px;
@@ -1287,12 +1323,12 @@ body:has(#exchange-home).dark {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
   }
-  :where(body:has(#exchange-home)) .block h2,
+  :where(#exchange-home) .block h2,
   :where(body:has(#exchange-home)) .home-closing h2 {
     margin-bottom: 30px;
     font-size: 37px;
   }
-  :where(body:has(#exchange-home)) .block .tag {
+  :where(#exchange-home) .block .tag {
     font-size: 13px;
   }
   :where(body:has(#exchange-home)) .desc p {
