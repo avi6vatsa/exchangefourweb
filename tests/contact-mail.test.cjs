@@ -30,10 +30,13 @@ function mail({
   offline = false,
   provider = true,
   recipient = config.to,
+  events = ["delivered", "delivered"],
 } = {}) {
   const smtp = [],
     web = [],
-    api = {};
+    api = {},
+    checks = [],
+    logs = [];
   const env = {
     CONTACT_NOTIFY_TO: recipient,
     ...(provider && {
@@ -53,18 +56,46 @@ function mail({
         }
       : require(id);
   const fetch = async (url, opts) => {
+    if (!opts.body) {
+      const index = Number(url.split("/").pop());
+      checks.push(index);
+      const event = events[index];
+      if (event === "denied") return new Response(null, { status: 403 });
+      return Response.json({
+        last_event: event,
+        to: event === "wrong" ? [lead.email] : web[index].data.to,
+        text: lead.message,
+      });
+    }
     web.push({ url, headers: opts.headers, data: JSON.parse(opts.body) });
-    return Response.json(reject ? { name: "rejected" } : { id: "sent" }, {
-      status: reject ? 400 : 200,
-    });
+    const failed = reject === true || reject === web.at(-1).data.to[0];
+    return Response.json(
+      failed ? { name: "rejected" } : { id: String(web.length - 1) },
+      {
+        status: failed ? 400 : 200,
+      },
+    );
   };
-  new Function("exports", "require", "process", "fetch", outputText)(
+  new Function(
+    "exports",
+    "require",
+    "process",
+    "fetch",
+    "console",
+    "setTimeout",
+    outputText,
+  )(
     api,
     load,
     { env },
     fetch,
+    {
+      info: (...args) => logs.push(args.join(" ")),
+      warn: (...args) => logs.push(args.join(" ")),
+    },
+    (fn) => fn(),
   );
-  return { api, smtp, web };
+  return { api, smtp, web, checks, logs };
 }
 test("Website alerts prefer the existing HTTPS sender over blocked SMTP", async () => {
   const { api, smtp, web } = mail();
@@ -104,4 +135,62 @@ test("Growth Plan keeps its existing recipient, subject and idempotency key", as
   assert.deepEqual(h.web[0].data.to, ["avi@exchangefour.com"]);
   assert.equal(h.web[0].data.subject, "Growth Plan brief · abc");
   assert.equal(h.web[0].headers["Idempotency-Key"], "growth-abc");
+});
+
+const avi = "avi@exchangefour.com";
+const devin = "devin@exchangefour.com";
+const team = { ...config, to: avi + ", " + devin };
+test("Only configured recipients receive separate, retry-safe alerts", async () => {
+  const h = mail({ recipient: team.to + ", AVI@exchangefour.com, " });
+  const request = { ...lead, to: "another@example.com" };
+  await h.api.sendEnquiryNotification(null, request);
+  assert.deepEqual(
+    h.web.map((m) => m.data.to),
+    [[avi], [devin]],
+  );
+  assert.ok(h.web.every((m) => m.data.reply_to === lead.email));
+  const keys = () => h.web.map((m) => m.headers["Idempotency-Key"]);
+  assert.notEqual(keys()[0], keys()[1]);
+  await h.api.sendEnquiryNotification(team, request);
+  assert.deepEqual(keys().slice(0, 2), keys().slice(2));
+  const empty = mail({ recipient: " , " });
+  await assert.rejects(empty.api.sendEnquiryNotification(null, lead));
+});
+test("Only the rejected recipient falls back to SMTP and a failure cannot cancel the other alert", async () => {
+  for (const offline of [true, false]) {
+    const h = mail({ reject: avi, offline });
+    const task = h.api.sendEnquiryNotification(team, lead);
+    if (offline) await assert.rejects(task);
+    else await task;
+    assert.deepEqual(
+      h.web.map((m) => m.data.to),
+      [[avi], [devin]],
+    );
+    assert.deepEqual(
+      h.smtp.map((m) => m.to),
+      [avi],
+    );
+  }
+});
+test("Delivery checks run after the response and check the exact recipient without logging enquiry data", async () => {
+  for (const [event, expected] of [
+    ["delivered", "delivered"],
+    ["bounced", "bounced"],
+    ["wrong", "mismatch"],
+    ["denied", "unavailable 403"],
+  ]) {
+    const h = mail({ events: ["delivered", event] });
+    const tasks = [];
+    await h.api.sendEnquiryNotification(team, lead, (task) => tasks.push(task));
+    assert.deepEqual(h.checks, []);
+    await Promise.all(tasks.map((task) => task()));
+    assert.deepEqual(h.checks, [0, 1]);
+    assert.ok(h.logs.includes("Contact delivery 1 delivered"));
+    assert.ok(
+      h.logs.includes("Contact delivery 2 " + expected),
+      JSON.stringify(h.logs),
+    );
+    for (const value of [lead.email, lead.message, avi, devin, "test-only"])
+      assert.ok(!h.logs.join(" ").includes(value));
+  }
 });

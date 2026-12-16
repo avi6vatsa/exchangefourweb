@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { captureEnquiry, getGhlConfig } from "@/lib/ghl";
 import { getMailConfig, sendEnquiryNotification } from "@/lib/mailer";
@@ -143,7 +143,7 @@ export async function POST(request: Request) {
           () => false,
         )
       : false,
-    sendEnquiryNotification(mailConfig, notification).then(
+    sendEnquiryNotification(mailConfig, notification, after).then(
       () => true,
       () => false,
     ),

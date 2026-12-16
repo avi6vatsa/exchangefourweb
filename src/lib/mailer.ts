@@ -116,9 +116,19 @@ export type Notification = {
 export async function sendEnquiryNotification(
   config: MailConfig | null,
   notification: Notification,
+  schedule?: (task: () => Promise<void>) => void,
 ): Promise<void> {
-  const to = config?.to || process.env.CONTACT_NOTIFY_TO;
-  if (!to) throw Error("Missing internal notification recipient");
+  const addresses = config?.to || process.env.CONTACT_NOTIFY_TO || "";
+  const recipients = [
+    ...new Set(
+      addresses
+        .split(",")
+        .map((address) => address.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (!recipients.length)
+    throw Error("Missing internal notification recipient");
   const name = headerSafe(notification.name);
   const subject = `New website enquiry — ${name}`;
   const text = body(
@@ -129,28 +139,90 @@ export async function sendEnquiryNotification(
   );
   // Retrying the same enquiry after a partial CRM write should not email twice.
   const bucket = Math.floor(Date.now() / 600_000);
-  const reference = createHash("sha256")
-    .update(JSON.stringify([to, subject, text, bucket]))
-    .digest("hex");
-  if (
-    await deliverViaHttps(
-      to,
-      notification.email,
-      subject,
-      text,
-      "contact-" + reference,
-    )
-  )
-    return;
-  if (!config) throw Error("Missing mail transport");
-  const info = await getTransporter(config).sendMail({
-    from: { name: "Exchange Four website", address: config.user },
-    to,
-    replyTo: { name, address: notification.email },
-    subject,
-    text,
-  });
-  if (!info.accepted?.length) throw Error("Message not accepted");
+  const results = await Promise.allSettled(
+    recipients.map(async (to, index) => {
+      const reference = createHash("sha256")
+        .update(JSON.stringify([to, subject, text, bucket]))
+        .digest("hex");
+      const sent = await deliverViaHttps(
+        to,
+        notification.email,
+        subject,
+        text,
+        "contact-" + reference,
+      );
+      const slot = index + 1;
+      if (sent) {
+        const id = sent.id;
+        if (id && schedule) schedule(() => checkDelivery(id, to, slot));
+        else console.info("Contact delivery", slot, "accepted");
+        return;
+      }
+      if (!config) throw Error("Missing mail transport");
+      const info = await getTransporter(config).sendMail({
+        from: { name: "Exchange Four website", address: config.user },
+        to,
+        replyTo: { name, address: notification.email },
+        subject,
+        text,
+      });
+      if (!info.accepted?.length) throw Error("Message not accepted");
+      console.info("Contact delivery", slot, "smtp accepted");
+    }),
+  );
+  if (results.some((result) => result.status === "rejected"))
+    throw Error("Contact notification incomplete");
+}
+
+// A send acknowledgement alone cannot distinguish delivery from a later bounce.
+// Check each provider receipt after the HTTP response. Log only the position in
+// CONTACT_NOTIFY_TO and the result, never the visitor or the message.
+async function checkDelivery(id: string, to: string, slot: number) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  for (const delay of [4000, 12000, 30000]) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      const response = await fetch(
+        "https://api.resend.com/emails/" + encodeURIComponent(id),
+        {
+          headers: { Authorization: "Bearer " + key },
+          cache: "no-store",
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      if (!response.ok) {
+        if (response.status === 429 || response.status >= 500) continue;
+        console.warn("Contact delivery", slot, "unavailable", response.status);
+        return;
+      }
+      const data = await response.json();
+      if (
+        !Array.isArray(data?.to) ||
+        data.to.length !== 1 ||
+        data.to[0] !== to
+      ) {
+        console.warn("Contact delivery", slot, "mismatch");
+        return;
+      }
+      const event = data.last_event;
+      if (["delivered", "opened", "clicked"].includes(event)) {
+        console.info("Contact delivery", slot, event);
+        return;
+      }
+      if (
+        ["bounced", "failed", "suppressed", "complained", "canceled"].includes(
+          event,
+        )
+      ) {
+        console.warn("Contact delivery", slot, event);
+        return;
+      }
+    } catch {
+      // A failed status lookup must never resend the email.
+    }
+  }
+  console.warn("Contact delivery", slot, "unconfirmed");
 }
 
 /** Proves the credentials and the connection without sending anything. */
@@ -209,7 +281,15 @@ async function deliverViaHttps(
         }),
         signal: AbortSignal.timeout(12000),
       });
-      if (response.ok) return true;
+      if (response.ok) {
+        const receipt = await response.json().catch(() => null);
+        return {
+          id:
+            typeof receipt?.id === "string"
+              ? (receipt.id as string)
+              : undefined,
+        };
+      }
       const reason = await response.json().catch(() => null);
       console.warn(
         "Internal mail provider rejected send",
@@ -222,5 +302,5 @@ async function deliverViaHttps(
       console.warn("Internal mail provider unavailable");
     }
   }
-  return false;
+  return null;
 }
