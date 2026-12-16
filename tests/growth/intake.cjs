@@ -36,6 +36,7 @@ const { chromium } = require("playwright"),
         });
       });
       await p.goto(process.env.URL || "http://localhost:3877/growth-plan");
+      assert.equal(await p.locator("#thanks a[target='_blank']").count(), 0);
       const click = (s) => p.locator(s).first().click(),
         fill = (k, v) => p.fill('[name="' + k + '"]', v),
         next = () => click("dialog [type=submit]");

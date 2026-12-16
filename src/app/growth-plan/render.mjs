@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { marked } from "marked";
 const load = (name) =>
   readFileSync(join(process.cwd(), "src/app/growth-plan", name), "utf8");
-export function render(bookingUrl = process.env.GROWTH_PLAN_BOOKING_URL || "") {
+export function render(bookingUrl = "") {
   const calendar = /^https:\/\/(?:api\.leadconnectorhq\.com|link\.msgsndr\.com)\/widget\/bookings?\/[a-zA-Z0-9_-]+$/.test(bookingUrl)
     ? bookingUrl
     : "";

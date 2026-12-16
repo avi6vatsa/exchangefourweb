@@ -4,7 +4,10 @@ export const dynamic = "force-dynamic";
 export function GET(request: Request) {
   const index =
     ALLOW_INDEXING && new URL(request.url).pathname === "/growth-plan";
-  return new Response(render(), {
+  const bookingUrl = new URL(request.url).pathname === "/growth-plan/thank-you"
+    ? process.env.GROWTH_PLAN_BOOKING_URL
+    : undefined;
+  return new Response(render(bookingUrl), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "private, no-store",
