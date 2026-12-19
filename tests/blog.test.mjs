@@ -129,3 +129,8 @@ test("full-page readback separates navigation, date and footer from the reviewed
     assert.match(renderToStaticMarkup(shell(path)({children:"test"})), /^<main/);
   }
 });
+
+test("the automation offer uses the same final CTA as the audits", () => {
+  const css = readFileSync(new URL("../src/app/prose.css", import.meta.url), "utf8");
+  assert.match(css, /p:last-child > a:only-child:is\([^)]*www\.exchangefour\.com\/ai-automation"[^)]*"\/ai-automation"/);
+});

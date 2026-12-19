@@ -268,7 +268,8 @@
 .blog-body > p:last-child > a:only-child:is(
   [href="https://www.exchangefour.com/website-audit"], [href="/website-audit"],
   [href="https://www.exchangefour.com/seo-audit"], [href="/seo-audit"],
-  [href="https://www.exchangefour.com/growth-plan"], [href="/growth-plan"]
+  [href="https://www.exchangefour.com/growth-plan"], [href="/growth-plan"],
+  [href="https://www.exchangefour.com/ai-automation"], [href="/ai-automation"]
 ) {
   display: inline-block;
   max-width: 100%;
