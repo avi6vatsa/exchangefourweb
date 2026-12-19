@@ -14,7 +14,7 @@ test("the index, sitemap and article reader only use the Exchange Four published
   const source = readFileSync(new URL("../src/lib/pages.ts", import.meta.url), "utf8");
   const exports = {};
   const js = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
-  runInNewContext(js, { exports, require: () => ({getSupabase: () => mock}) });
+  runInNewContext(js, { exports, require: id => id === "./archive.json" ? {default: {}} : ({getSupabase: () => mock}) });
   await exports.listPublishedPages();
   await exports.getPublishedPageByPath("/blog/example");
   assert.deepEqual(reads, ["pages_exchangefour", "pages_exchangefour"]);

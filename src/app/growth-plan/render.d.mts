@@ -1,1 +1,1 @@
-export function render(bookingUrl?: string): string;
+export function render(bookingUrl?: string, thanks?: boolean): string;

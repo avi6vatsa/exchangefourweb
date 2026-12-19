@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { marked } from "marked";
 const load = (name) =>
   readFileSync(join(process.cwd(), "src/app/growth-plan", name), "utf8");
-export function render(bookingUrl = "") {
+export function render(bookingUrl = "", thanks = false) {
+  const stepHeading = thanks ? "h1" : "h2";
   const calendar = /^https:\/\/(?:api\.leadconnectorhq\.com|link\.msgsndr\.com)\/widget\/bookings?\/[a-zA-Z0-9_-]+$/.test(bookingUrl)
     ? bookingUrl
     : "";
@@ -71,12 +72,13 @@ export function render(bookingUrl = "") {
     Buffer.from(load("logo.svg")).toString("base64") +
     '">';
   const parts = {
+    heroHeading: thanks ? "h2" : "h1",
     nextStep: calendar
-      ? `<h1>Choose a time with Avi.</h1>
+      ? `<${stepHeading}>Choose a time with Avi.</${stepHeading}>
         <p>Pay $497 through Stripe to confirm your time. That covers your Growth Plan and a private 60-minute consultation with Avi.</p>
         <a class="cta" href="${calendar}" target="_blank" rel="noopener noreferrer">Book my consultation <span>↗</span></a>
         <p>Use the same email you used for your brief. If you’ve already paid, check your confirmation email before booking again.</p>`
-      : `<h1>Thank you.</h1>
+      : `<${stepHeading}>Thank you.</${stepHeading}>
         <p>Email Avi for the booking link. Your $497 payment at booking covers the Growth Plan and one hour with Avi.</p>
         <p>Submitting your brief doesn’t charge your card or reserve a time.</p>
         <a href="/growth-plan" class="cta">Back to the Growth Plan</a>`,

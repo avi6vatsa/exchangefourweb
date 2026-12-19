@@ -1226,7 +1226,7 @@ dialog .cta:hover {
   letter-spacing: 0.12em;
   font-weight: 750;
 }
-.booking h1 {
+.booking :is(h1, h2) {
   font-size: clamp(44px, 6vw, 72px);
   margin: 10px 0 16px;
   line-height: 1.05;

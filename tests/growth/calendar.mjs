@@ -22,3 +22,16 @@ test('The brief and booking page explain when Stripe collects the full price', (
   }
   assert.match(render(link), /Pay \$497 through Stripe to confirm/);
 });
+
+test('each Growth Plan view has one primary heading and a concise offer', () => {
+  for (const link of ['', 'https://api.leadconnectorhq.com/widget/booking/test-calendar']) {
+    for (const thanks of [true,false]) {
+      const html=render(link, thanks);
+      assert.equal((html.match(/<h1>/g)||[]).length,1);
+      const heading=html.match(/<h1>(.*?)<\/h1>/)[1];
+      assert.match(heading, thanks ? /Thank you|Choose a time/ : /spending/);
+      const desc=html.match(/name="description" content="([^"]+)"/)[1];
+      assert.ok(desc.length<=160 && desc.includes('$497') && desc.includes('90-day'));
+    }
+  }
+});

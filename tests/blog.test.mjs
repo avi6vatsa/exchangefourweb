@@ -18,6 +18,11 @@ function load(path, imports = {}) {
   new Function("exports", "require", js)(exports, (id) => imports[id] ?? require(id));
   return exports;
 }
+const pageImports = {
+  "@/lib/supabase": {},
+  "@/lib/site": { SITE_URL: "https://www.exchangefour.com" },
+  "./archive.json": JSON.parse(readFileSync(new URL("../src/lib/archive.json", import.meta.url))),
+};
 const markdown = load("lib/markdown.ts");
 const row = {
   title: "Two bids", path: "/blog/bids", url: null, status: "published",
@@ -37,7 +42,7 @@ function routes(page) {
     "@/lib/site": { SITE_URL: "https://www.exchangefour.com" },
     "@/lib/markdown": markdown,
     "@/lib/pages": {
-      ...load("lib/pages.ts", { "@/lib/supabase": {} }),
+      ...load("lib/pages.ts", pageImports),
       getPublishedPageByPath: async () => page,
       listPublishedPages: async () => [page],
     },
@@ -133,4 +138,27 @@ test("full-page readback separates navigation, date and footer from the reviewed
 test("the automation offer uses the same final CTA as the audits", () => {
   const css = readFileSync(new URL("../src/app/prose.css", import.meta.url), "utf8");
   assert.match(css, /p:last-child > a:only-child:is\([^)]*www\.exchangefour\.com\/ai-automation"[^)]*"\/ai-automation"/);
+});
+
+test("only archived articles without a CMS cover receive a field question and matching resource", async () => {
+  const cards = JSON.parse(readFileSync(new URL("../src/lib/archive.json", import.meta.url)));
+  assert.equal(Object.keys(cards).length, 130);
+  const pages = load("lib/pages.ts", pageImports);
+  for (const [path,card] of Object.entries(cards)) {
+    const old={...row,path,featured_image_url:null,body_markdown:"Existing copy."};
+    assert.equal(pages.withArchiveCard({...old,featured_image_url:row.featured_image_url}).featured_image_url,row.featured_image_url);
+    const page=pages.withArchiveCard(old);
+    const {article}=routes(page);
+    const meta=await article.generateMetadata(props);
+    const html=renderToStaticMarkup(await article.default(props));
+    assert.equal(meta.openGraph.images[0],page.featured_image_url);
+    assert.ok(html.includes('"image":["'+page.featured_image_url+'"]'));
+    assert.ok(html.includes('src="'+page.featured_image_url+'"'));
+    assert.ok(html.includes('href="/'+card.offer+'"'));
+    assert.ok(html.includes("Existing copy."));
+    assert.ok(readFileSync(new URL("../public/images/"+card.file, import.meta.url)).length>10000);
+  }
+  for(const path of ['/blog/website-redesign-cost','/blog/how-to-get-cited-by-chatgpt','/blog/new']){
+    assert.equal(pages.withArchiveCard({path}).archive,undefined);
+  }
 });

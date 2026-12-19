@@ -185,7 +185,9 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={page.featured_image_url}
-                  alt=""
+                  alt={page.archive?.alt ?? ""}
+                  width={page.archive ? 1200 : undefined}
+                  height={page.archive ? 630 : undefined}
                   className="mt-10 block h-auto w-full"
                   loading="eager"
                 />
@@ -203,6 +205,16 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
                 <p className="mt-12 text-text-muted">
                   This article has no body content yet.
                 </p>
+              )}
+              {page.archive && bodyHtml && !bodyHtml.includes('href="/' + page.archive.offer + '"') && (
+                <div className="blog-body mt-10 border-t border-line/30 pt-6">
+                  <p><a href={"/" + page.archive.offer}>{
+                    page.archive.offer === "ai-automation" ? "See how a custom workflow works" :
+                    page.archive.offer === "website-audit" ? "Get my free website audit" :
+                    page.archive.offer === "seo-audit" ? "Get my free SEO and AI search audit" :
+                    "See the 90-day Growth Plan"
+                  }</a></p>
+                </div>
               )}
             </article>
           </main>

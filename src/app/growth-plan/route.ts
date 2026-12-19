@@ -7,7 +7,7 @@ export function GET(request: Request) {
   const bookingUrl = new URL(request.url).pathname === "/growth-plan/thank-you"
     ? process.env.GROWTH_PLAN_BOOKING_URL
     : undefined;
-  return new Response(render(bookingUrl), {
+  return new Response(render(bookingUrl, new URL(request.url).pathname === "/growth-plan/thank-you"), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "private, no-store",

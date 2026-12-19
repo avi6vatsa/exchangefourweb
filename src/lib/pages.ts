@@ -1,3 +1,5 @@
+import cards from "./archive.json";
+import { SITE_URL } from "@/lib/site";
 import { getSupabase } from "@/lib/supabase";
 
 /**
@@ -15,7 +17,11 @@ import { getSupabase } from "@/lib/supabase";
  * the app correct if the policy is ever loosened.
  */
 
+type ArchiveCard = { file: string; alt: string; offer: string };
+const archive: Record<string, ArchiveCard> = cards;
+
 export type PageRow = {
+  archive?: ArchiveCard;
   /** Authoritative route, host-relative. Use this for links and canonicals. */
   path: string | null;
   /** Denormalised absolute URL. Display/debugging only — never for routing. */
@@ -59,6 +65,14 @@ export function normalisePath(path: string): string {
   return withLeading.replace(/\/+$/, "") || "/";
 }
 
+// Restrict the fallback to the pre-migration archive. Reviewed CMS artwork wins.
+export function withArchiveCard(page: PageRow): PageRow {
+  if (!page.path || page.featured_image_url) return page;
+  const card = archive[normalisePath(page.path)];
+  if (!card) return page;
+  return { ...page, archive: card, featured_image_url: SITE_URL + "/images/" + card.file };
+}
+
 export async function listPublishedPages(): Promise<PageRow[]> {
   const { data, error } = await getSupabase()
     .from("pages_exchangefour")
@@ -70,7 +84,7 @@ export async function listPublishedPages(): Promise<PageRow[]> {
     .order("created_at", { ascending: false, nullsFirst: false });
 
   if (error) throw new Error(`Supabase listPublishedPages failed: ${error.message}`);
-  return (data ?? []) as PageRow[];
+  return ((data ?? []) as PageRow[]).map(withArchiveCard);
 }
 
 /**
@@ -93,5 +107,6 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
     .limit(1);
 
   if (error) throw new Error(`Supabase getPublishedPageByPath failed: ${error.message}`);
-  return ((data ?? []) as PageRow[])[0] ?? null;
+  const page = ((data ?? []) as PageRow[])[0];
+  return page ? withArchiveCard(page) : null;
 }
