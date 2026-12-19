@@ -108,11 +108,12 @@ function articleSchema(page: {
   featured_image_url: string | null;
   created_at: string | null;
   last_published: string | null;
+  last_modified?: string | null;
 }, slug: string, description: string | null) {
   const url = absolute(page.path ?? `/blog/${slug}`);
   const image = absolute(page.featured_image_url);
-  const published = isoDate(page.created_at);
-  const modified = isoDate(page.last_published) ?? published;
+  const published = isoDate(page.last_published) ?? isoDate(page.created_at);
+  const modified = isoDate(page.last_modified ?? null) ?? published;
 
   return {
     "@context": "https://schema.org",
@@ -154,70 +155,59 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
      pipeline's own converter, which drops tables and horizontal rules and
      flattens lists — see lib/markdown for detail. It stays as a fallback so a
      row without markdown still renders. */
+  const imageSources = new Set<string>();
   const bodyHtml = page.body_markdown
-    ? await renderArticleMarkdown(page.body_markdown)
+    ? await renderArticleMarkdown(page.body_markdown, imageSources)
     : page.body_html
-      ? renderArticleHtml(page.body_html)
+      ? renderArticleHtml(page.body_html, imageSources)
       : null;
 
   return (
     <>
-      <article className="px-8 py-24 lg:px-16 lg:py-32">
+      <div className="px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
         <div className="mx-auto w-full max-w-[46rem]">
-          <Link
-            href="/blog"
-            className="text-[0.75rem] tracking-[0.16em] uppercase text-accent transition-opacity hover:opacity-70"
-          >
-            ← Insights
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/blog"
+              className="text-[0.75rem] tracking-[0.16em] uppercase text-accent transition-opacity hover:opacity-70"
+            >
+              ← Insights
+            </Link>
+            {date && <time className="text-sm text-text-muted">{date}</time>}
+          </div>
+          <main>
+            <article className="mt-8">
+              <h1 className="heading-style-h2 wrap-anywhere">{page.title ?? slug}</h1>
+              {page.featured_image_url && !imageSources.has(page.featured_image_url) && (
+                /* Deliberately a plain <img>: these URLs come from the content
+                   pipeline at runtime, so they are not in next.config's remote
+                   image allowlist and next/image would reject them. */
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={page.featured_image_url}
+                  alt=""
+                  className="mt-10 block h-auto w-full"
+                  loading="eager"
+                />
+              )}
 
-          <header className="mt-8">
-            <h1 className="heading-style-h2">{page.title ?? slug}</h1>
-            {(date || page.target_keyword) && (
-              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.875rem] text-text-muted">
-                {date && <span>{date}</span>}
-                {date && page.target_keyword && (
-                  <span aria-hidden="true" className="text-line">
-                    ·
-                  </span>
-                )}
-                {page.target_keyword && (
-                  <span className="tracking-[0.08em] uppercase text-[0.8125rem]">
-                    {page.target_keyword}
-                  </span>
-                )}
-              </p>
-            )}
-          </header>
+              <div className="mt-12 h-px w-full bg-line/30" />
 
-          {page.featured_image_url && (
-            /* Deliberately a plain <img>: these URLs come from the content
-               pipeline at runtime, so they are not in next.config's remote
-               image allowlist and next/image would reject them. */
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={page.featured_image_url}
-              alt=""
-              className="mt-10 block h-auto w-full"
-              loading="eager"
-            />
-          )}
-
-          <div className="mt-12 h-px w-full bg-line/30" />
-
-          {bodyHtml ? (
-            <div
-              className="article-body mt-12"
-              // Trusted first-party pipeline output, not user input.
-              dangerouslySetInnerHTML={{ __html: bodyHtml }}
-            />
-          ) : (
-            <p className="mt-12 text-text-muted">
-              This article has no body content yet.
-            </p>
-          )}
+              {bodyHtml ? (
+                <div
+                  className="article-body blog-body mt-12"
+                  // Both paths pass through the article sanitizer.
+                  dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                />
+              ) : (
+                <p className="mt-12 text-text-muted">
+                  This article has no body content yet.
+                </p>
+              )}
+            </article>
+          </main>
         </div>
-      </article>
+      </div>
       <script
         type="application/ld+json"
         // Local object built from the row; `<` escaped so no future body copy

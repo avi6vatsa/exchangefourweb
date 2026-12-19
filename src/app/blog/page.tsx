@@ -79,9 +79,19 @@ export default async function BlogIndex() {
                   <li key={href} className="border-b border-line/30">
                     <Link
                       href={href}
-                      className="group flex flex-col gap-2 py-7 transition-opacity hover:opacity-70 md:flex-row md:items-baseline md:justify-between md:gap-10"
+                      className="group flex flex-col gap-4 py-7 md:flex-row md:items-center md:gap-8"
                     >
-                      <span className="max-w-[46rem]">
+                      {page.featured_image_url && (
+                        // Runtime article URLs are outside the Next image allowlist.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={page.featured_image_url}
+                          alt=""
+                          loading="lazy"
+                          className="aspect-[40/21] w-full shrink-0 object-contain md:w-48 lg:w-64"
+                        />
+                      )}
+                      <span className="min-w-0 max-w-[46rem] wrap-anywhere group-hover:text-accent">
                         <span className="block font-[family-name:var(--font-heading)] text-[1.5rem] leading-[1.15] font-medium md:text-[1.75rem]">
                           {page.title ?? href}
                         </span>
@@ -92,7 +102,7 @@ export default async function BlogIndex() {
                         )}
                       </span>
                       {date && (
-                        <span className="shrink-0 text-[0.875rem] text-text-muted">
+                        <span className="shrink-0 text-[0.875rem] text-text-muted md:ml-auto">
                           {date}
                         </span>
                       )}

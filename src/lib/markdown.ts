@@ -21,31 +21,25 @@ const marked = new Marked({ gfm: true, breaks: false });
 /**
  * Allowlist for everything injected via dangerouslySetInnerHTML.
  *
- * The pipeline is first-party and no article contains raw HTML today, but that
- * is a description of the current data, not a control: `marked` passes raw HTML
- * straight through, so anything that reaches `body_markdown` — a compromised
- * pipeline, a bad paste, a future CMS — reaches the DOM as markup. This is the
- * control. It is an allowlist rather than a blocklist so a tag nobody
- * anticipated is dropped by default.
- *
- * Tag list is exactly what `marked` emits with GFM on: `input` is here for task
- * lists (rendered as a disabled checkbox), and `align` on cells is how GFM
- * column alignment survives.
+ * Marked passes through raw HTML, including the publisher’s reviewed article
+ * fragments. Keep only GFM markup, semantic figures and table structure.
+ * The route supplies the page title, so any remaining h1 becomes a section.
  */
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     "p", "br", "hr",
     "strong", "em", "del", "code", "pre", "blockquote",
-    "h1", "h2", "h3", "h4", "h5", "h6",
+    "h2", "h3", "h4", "h5", "h6",
     "ul", "ol", "li", "input",
-    "a", "img",
-    "table", "thead", "tbody", "tr", "th", "td",
+    "a", "figure", "img", "figcaption",
+    "table", "caption", "thead", "tbody", "tr", "th", "td",
   ],
+  transformTags: { h1: "h2" },
   allowedAttributes: {
     a: ["href", "title"],
-    img: ["src", "alt", "title"],
+    img: ["src", "alt", "title", "width", "height"],
     ol: ["start"],
-    th: ["align", "colspan", "rowspan"],
+    th: ["align", "colspan", "rowspan", { name: "scope", values: ["row", "col"] }],
     td: ["align", "colspan", "rowspan"],
     input: ["type", "checked", "disabled"],
     code: ["class"],
@@ -84,7 +78,7 @@ function stripLeadingH1(markdown: string): string {
  */
 function wrapTables(html: string): string {
   return html
-    .replace(/<table/gi, '<div class="table-scroll"><table')
+    .replace(/<table/gi, '<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table')
     .replace(/<\/table>/gi, "</table></div>");
 }
 
@@ -102,6 +96,17 @@ function wrapTables(html: string): string {
  */
 export function excerptFromMarkdown(markdown: string, maxLength = 155): string | null {
   const blocks = paragraphBlocks(stripLeadingH1(markdown));
+  // Reviewed HTML fragments have no Markdown prose lines. Read paragraph
+  // text after parsing entities, skipping headings, figures and tables.
+  if (!blocks.length && /<p[\s>]/i.test(markdown)) {
+    sanitizeHtml(markdown, {
+      ...SANITIZE_OPTIONS,
+      exclusiveFilter({ tag, text }) {
+        if (tag === "p" && text.trim() && blocks.length < 8) blocks.push(text.trim());
+        return false;
+      },
+    });
+  }
 
   /* Not simply the first paragraph: four articles open with a byline block
      ("**By Avi Vatsa — CEO, Exchange Four Agency**", an italic author bio, a
@@ -202,16 +207,21 @@ function stripMarkdownInline(block: string): string {
 }
 
 /** Markdown -> sanitised HTML for injection into `.article-body`. */
-export async function renderArticleMarkdown(markdown: string): Promise<string> {
+export async function renderArticleMarkdown(markdown: string, imageSources?: Set<string>): Promise<string> {
   const html = await marked.parse(stripLeadingH1(markdown));
-  return wrapTables(sanitizeHtml(html, SANITIZE_OPTIONS));
+  return renderArticleHtml(html, imageSources);
 }
 
-/**
- * Fallback for a row with no markdown. Same sanitising and table wrapping, and
- * the same leading-heading problem, except here it is already HTML.
- */
-export function renderArticleHtml(html: string): string {
-  const withoutTitle = html.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>\s*/i, "");
-  return wrapTables(sanitizeHtml(withoutTitle, SANITIZE_OPTIONS));
+/** Shared by Markdown and the HTML fallback. Collect only surviving image
+ * sources so a cover already in the article keeps its position and alt text. */
+export function renderArticleHtml(html: string, imageSources?: Set<string>): string {
+  const withoutTitle = html.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "");
+  const clean = sanitizeHtml(withoutTitle, {
+    ...SANITIZE_OPTIONS,
+    exclusiveFilter({ tag, attribs }) {
+      if (tag === "img" && attribs.src) imageSources?.add(attribs.src);
+      return false;
+    },
+  });
+  return wrapTables(clean);
 }

@@ -45,6 +45,7 @@ export type PageRow = {
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;
+  last_modified?: string | null;
   created_at: string | null;
 };
 

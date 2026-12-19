@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Lato } from "next/font/google";
 import "./globals.css";
+import PageRegion from "@/components/PageRegion";
 import Navbar from "@/components/Navbar";
 import TopBar from "@/components/TopBar";
 import Script from "next/script";
@@ -95,7 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RouteScrollReset />
         <Navbar />
         <TopBar />
-        <main className="main-wrapper relative flex-1">{children}</main>
+        <PageRegion>{children}</PageRegion>
         <PageBorder />
       </body>
       {GA_MEASUREMENT_ID && (
